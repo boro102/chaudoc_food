@@ -36,6 +36,18 @@
     return;
   }
 
+  function vietQrImageUrl(currentOrder) {
+    if (!config.bankBin || !config.accountNo) return '';
+    const params = new URLSearchParams({
+      amount: String(Math.round(Number(currentOrder.total_amount) || 0)),
+      addInfo: String(currentOrder.order_code || ''),
+      accountName: config.accountName || '',
+    });
+    return 'https://img.vietqr.io/image/'
+      + encodeURIComponent(config.bankBin) + '-' + encodeURIComponent(config.accountNo)
+      + '-compact2.png?' + params.toString();
+  }
+
   function renderQRPlaceholderSvg(code) {
     const safeCode = escapeHTML(code);
     return `
@@ -83,7 +95,7 @@
     const isVietQR = currentOrder.payment_method === 'vietqr';
     const shipText = Number(currentOrder.shipping_fee) === 0 ? 'Miễn phí' : formatVND(currentOrder.shipping_fee);
     const fullAddress = `${currentOrder.address_detail}, ${currentOrder.ward}, ${currentOrder.district}, ${currentOrder.province}`;
-    const zaloText = `Chào Đặc Sản Châu Đốc, mình vừa đặt đơn ${currentOrder.order_code} (${formatVND(currentOrder.total_amount)}).`;
+    const zaloText = `Chào ${config.storeName}, mình vừa đặt đơn ${currentOrder.order_code} (${formatVND(currentOrder.total_amount)}).`;
     const zaloHref = `https://zalo.me/${encodeURIComponent(config.zaloPhone)}?text=${encodeURIComponent(zaloText)}`;
 
     const itemsRows = (currentOrder.items || []).map((item) => `
@@ -106,7 +118,9 @@
         </div>
         <div class="vietqr-card">
           <div class="qr-preview-box">
-            ${renderQRPlaceholderSvg(currentOrder.order_code)}
+            ${vietQrImageUrl(currentOrder)
+              ? `<img src="${escapeHTML(vietQrImageUrl(currentOrder))}" alt="Mã VietQR thanh toán đơn ${escapeHTML(currentOrder.order_code)}" width="220" height="220" style="max-width:100%;height:auto;">`
+              : renderQRPlaceholderSvg(currentOrder.order_code)}
             <div style="font-size:0.78rem;color:var(--text-muted);">Nội dung: ${escapeHTML(currentOrder.order_code)}</div>
           </div>
           <div>
@@ -135,7 +149,7 @@
       <div class="panel" style="margin-top:18px;">
         <h2 class="panel-title">Thanh toán khi nhận hàng (COD)</h2>
         <div class="alert alert-success">
-          Cảm ơn bạn đã đặt hàng! Nhân viên Đặc Sản Châu Đốc sẽ liên hệ qua điện thoại / Zalo theo số <strong>${escapeHTML(currentOrder.customer_phone)}</strong> để xác nhận đơn trước khi gửi đi.
+          Cảm ơn bạn đã đặt hàng! Nhân viên ${escapeHTML(config.storeName)} sẽ liên hệ qua điện thoại / Zalo theo số <strong>${escapeHTML(currentOrder.customer_phone)}</strong> để xác nhận đơn trước khi gửi đi.
         </div>
         <div style="margin-top:14px;">
           <a href="${escapeHTML(zaloHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-zalo">Nhắn Zalo kèm mã đơn</a>
@@ -190,7 +204,7 @@
       </div>
 
       <div style="text-align:center;margin-top:22px;">
-        <a href="${escapeHTML(url('products.php'))}" class="btn btn-outline">Tiếp tục mua đặc sản Châu Đốc</a>
+        <a href="${escapeHTML(url('products.php'))}" class="btn btn-outline">Tiếp tục mua sắm</a>
       </div>`;
   }
 

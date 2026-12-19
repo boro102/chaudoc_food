@@ -147,7 +147,7 @@ try {
         ];
     }
 
-    $shippingFee = ($subtotal >= (int) $cfg['free_shipping_threshold']) ? 0 : (int) $cfg['shipping_fee_default'];
+    $shippingFee = calculate_shipping_fee($subtotal); // cùng một nguồn app_config() với storefront/JS
     $totalAmount = $subtotal + $shippingFee;
     $orderCode = generate_unique_order_code();
 

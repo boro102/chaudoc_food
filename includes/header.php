@@ -6,24 +6,11 @@ require_once __DIR__ . '/helpers.php';
 $cfg = app_config();
 $categoriesNav = get_categories();
 $pageTitle = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' | ' . $cfg['store_name'] : $cfg['store_name'] . ' — ' . $cfg['store_tagline'];
-$pageDescription = $pageDescription ?? 'Đặc sản chính gốc Châu Đốc — An Giang: Mắm cá linh, cá sặc, mắm thái, khô cá lóc đồng, đường thốt nốt, tung lò mò. Đóng gói hút chân không, giao hàng toàn quốc.';
+$pageDescription = $pageDescription ?? ($cfg['store_name'] . ' — ' . $cfg['store_tagline'] . ': Mắm cá linh, cá sặc, mắm thái, khô cá lóc đồng, đường thốt nốt, tung lò mò. Đóng gói hút chân không, giao hàng toàn quốc.');
 $activeNav = $activeNav ?? '';
 $bodyClass = $bodyClass ?? '';
 $searchKeyword = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
 $extraScripts = $extraScripts ?? [];
-
-$appJsConfig = [
-    'baseUrl' => url(''),
-    'shippingFeeDefault' => (int) $cfg['shipping_fee_default'],
-    'freeShippingThreshold' => (int) $cfg['free_shipping_threshold'],
-    'storeName' => $cfg['store_name'],
-    'hotline' => $cfg['hotline'],
-    'zaloPhone' => $cfg['zalo_phone'],
-    'bankName' => $cfg['vietqr_bank_name'],
-    'bankBin' => $cfg['vietqr_bank_bin'],
-    'accountNo' => $cfg['vietqr_account_no'],
-    'accountName' => $cfg['vietqr_account_name'],
-];
 ?>
 <!doctype html>
 <html lang="vi">
@@ -45,8 +32,11 @@ $appJsConfig = [
       data-base-url="<?= e(url('')) ?>"
       data-shipping-fee="<?= e((int) $cfg['shipping_fee_default']) ?>"
       data-freeship-threshold="<?= e((int) $cfg['free_shipping_threshold']) ?>"
+      data-store-name="<?= e($cfg['store_name']) ?>"
+      data-hotline="<?= e($cfg['hotline']) ?>"
       data-zalo-phone="<?= e($cfg['zalo_phone']) ?>"
       data-bank-name="<?= e($cfg['vietqr_bank_name']) ?>"
+      data-bank-bin="<?= e($cfg['vietqr_bank_bin'] ?? '') ?>"
       data-account-no="<?= e($cfg['vietqr_account_no']) ?>"
       data-account-name="<?= e($cfg['vietqr_account_name']) ?>">
 
@@ -54,7 +44,7 @@ $appJsConfig = [
     <?php if (!empty($cfg['announcement_text'])): ?>
       <?= e($cfg['announcement_text']) ?>
     <?php else: ?>
-      Đặc sản chính gốc Châu Đốc — <strong>Miễn phí giao hàng</strong> cho đơn từ <strong><?= e(format_price($cfg['free_shipping_threshold'])) ?></strong>
+      <?= e($cfg['store_tagline']) ?> — <strong>Miễn phí giao hàng</strong> cho đơn từ <strong><?= e(format_price($cfg['free_shipping_threshold'])) ?></strong>
     <?php endif; ?>
   </div>
 
@@ -73,8 +63,8 @@ $appJsConfig = [
           <a href="<?= e(url('index.php')) ?>" class="brand-logo" aria-label="Trang chủ <?= e($cfg['store_name']) ?>">
             <span class="brand-mark" aria-hidden="true">CĐ</span>
             <span class="brand-text">
-              <strong>Đặc Sản Châu Đốc</strong>
-              <small>An Giang • Chính gốc</small>
+              <strong><?= e($cfg['store_name']) ?></strong>
+              <small><?= e($cfg['store_tagline']) ?></small>
             </span>
           </a>
         </div>
@@ -88,7 +78,7 @@ $appJsConfig = [
         </nav>
 
         <form action="<?= e(url('products.php')) ?>" method="get" class="header-search" role="search">
-          <label for="header-search-input" class="sr-only">Tìm đặc sản Châu Đốc</label>
+          <label for="header-search-input" class="sr-only">Tìm sản phẩm</label>
           <input id="header-search-input" type="search" name="q" value="<?= e($searchKeyword) ?>" placeholder="Tìm mắm, khô cá lóc, đường thốt nốt...">
           <button type="submit" aria-label="Tìm kiếm">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">

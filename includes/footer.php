@@ -13,7 +13,7 @@ $extraScripts = $extraScripts ?? [];
         <div>
           <h2 class="footer-title"><?= e($cfg['store_name']) ?></h2>
           <p class="footer-desc">
-            Chuyên cung cấp đặc sản chính gốc Châu Đốc — An Giang: mắm cá linh, mắm cá sặc, mắm thái, khô cá lóc đồng, đường thốt nốt Bảy Núi và tung lò mò. Đóng gói hút chân không cẩn thận, giao nhanh toàn quốc.
+            <?= e($cfg['store_tagline']) ?>: mắm cá linh, mắm cá sặc, mắm thái, khô cá lóc đồng, đường thốt nốt Bảy Núi và tung lò mò. Đóng gói hút chân không cẩn thận, giao nhanh toàn quốc.
           </p>
         </div>
 
@@ -41,14 +41,14 @@ $extraScripts = $extraScripts ?? [];
           <ul class="footer-links">
             <li>Địa chỉ: <?= e($cfg['store_address']) ?></li>
             <li>Hotline: <a href="tel:<?= e($cfg['hotline_tel']) ?>"><?= e($cfg['hotline']) ?></a></li>
-            <li>Zalo: <a href="<?= e(zalo_link('Chào Đặc Sản Châu Đốc, mình cần tư vấn đặt hàng.')) ?>" target="_blank" rel="noopener noreferrer"><?= e($cfg['hotline']) ?></a></li>
+            <li>Zalo: <a href="<?= e(zalo_link('Chào ' . $cfg['store_name'] . ', mình cần tư vấn đặt hàng.')) ?>" target="_blank" rel="noopener noreferrer"><?= e($cfg['hotline']) ?></a></li>
             <li>Giờ mở cửa: <?= e($cfg['opening_hours']) ?></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© <?= date('Y') ?> <?= e($cfg['store_name']) ?> — An Giang. Giao diện thử nghiệm (Giai đoạn 1 • Mock Data).</span>
+        <span>© <?= date('Y') ?> <?= e($cfg['store_name']) ?> — <?= e($cfg['store_tagline']) ?>.</span>
         <span>Hỗ trợ COD &amp; chuyển khoản VietQR</span>
       </div>
     </div>
@@ -56,7 +56,7 @@ $extraScripts = $extraScripts ?? [];
 
   <!-- Floating Contact Buttons -->
   <div class="floating-contact" aria-label="Liên hệ nhanh">
-    <a href="<?= e(zalo_link('Chào Đặc Sản Châu Đốc, mình muốn tư vấn sản phẩm.')) ?>"
+    <a href="<?= e(zalo_link('Chào ' . $cfg['store_name'] . ', mình muốn tư vấn sản phẩm.')) ?>"
        class="float-btn float-btn-zalo"
        target="_blank"
        rel="noopener noreferrer"

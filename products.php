@@ -43,7 +43,7 @@ require __DIR__ . '/includes/header.php';
     <?php if ($currentCategory !== null && !empty($currentCategory['description'])): ?>
       <p class="section-subtitle"><?= e($currentCategory['description']) ?></p>
     <?php elseif ($keyword !== ''): ?>
-      <p class="section-subtitle">Tìm theo tên hoặc mô tả ngắn đặc sản Châu Đốc.</p>
+      <p class="section-subtitle">Tìm theo tên hoặc mô tả ngắn của sản phẩm.</p>
     <?php else: ?>
       <p class="section-subtitle">Đầy đủ các dòng mắm, khô cá lóc đồng, đường thốt nốt và tung lò mò.</p>
     <?php endif; ?>
@@ -93,7 +93,7 @@ require __DIR__ . '/includes/header.php';
     <?php if (empty($products)): ?>
       <div class="empty-state">
         <h2>Chưa tìm thấy sản phẩm phù hợp</h2>
-        <p>Thử đổi từ khóa hoặc chọn xem tất cả đặc sản Châu Đốc đang có sẵn.</p>
+        <p>Thử đổi từ khóa hoặc chọn xem tất cả sản phẩm đang có sẵn.</p>
         <a href="<?= e(url('products.php')) ?>" class="btn btn-primary">Xem tất cả sản phẩm</a>
       </div>
     <?php else: ?>

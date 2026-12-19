@@ -152,7 +152,7 @@ function get_hero_slides(): array
             'id' => (int) $row['id'],
             'image_url' => $path,
             'url' => asset_url(ltrim($path, '/')),
-            'alt_text' => trim((string) ($row['alt_text'] ?? '')) ?: 'Đặc sản Châu Đốc — An Giang',
+            'alt_text' => trim((string) ($row['alt_text'] ?? '')) ?: (app_config()['store_name'] . ' — ' . app_config()['store_tagline']),
         ];
     }
     return $slides;

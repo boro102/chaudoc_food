@@ -91,7 +91,7 @@ require __DIR__ . '/includes/header.php';
             <input type="radio" name="payment_method" value="vietqr">
             <div>
               <strong>Chuyển khoản VietQR</strong>
-              <small>Hiển thị mã QR mô phỏng và nội dung mã đơn sau khi đặt; Admin xác nhận thủ công.</small>
+              <small>Hiển thị mã QR chuyển khoản và nội dung mã đơn sau khi đặt; Admin xác nhận thủ công.</small>
             </div>
           </label>
         </div>

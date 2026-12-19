@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/helpers.php';
 
+$cfg = app_config();
 $pageTitle = 'Trang chủ';
 $activeNav = 'home';
 
@@ -11,6 +12,16 @@ $extraScripts = ['assets/js/hero-slider.js'];
 $categories = get_categories();
 $allProducts = get_products();
 $bestsellers = array_values(array_filter($allProducts, static fn(array $p): bool => (int) $p['is_bestseller'] === 1 || (int) $p['is_featured'] === 1));
+// Nút CTA danh mục: ưu tiên mắm Châu Đốc nếu danh mục còn tồn tại,
+// không thì lấy danh mục đầu tiên đang có, tránh dẫn tới trang rỗng.
+$heroCtaCategory = null;
+foreach ($categories as $cat) {
+    if (($cat['slug'] ?? '') === 'mam-chau-doc') {
+        $heroCtaCategory = $cat;
+        break;
+    }
+}
+$heroCtaCategory ??= $categories[0] ?? null;
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -19,7 +30,7 @@ require __DIR__ . '/includes/header.php';
   <div class="container">
     <div class="hero-frame">
       <?php if (count($heroSlides) >= 2): ?>
-        <div class="hero-slider" data-hero-slider tabindex="0" role="region" aria-roledescription="carousel" aria-label="Banner đặc sản Châu Đốc">
+        <div class="hero-slider" data-hero-slider tabindex="0" role="region" aria-roledescription="carousel" aria-label="Banner <?= e($cfg['store_name']) ?>">
           <div class="hero-track" data-hero-track>
             <?php foreach ($heroSlides as $i => $slide): ?>
               <figure class="hero-slide" data-hero-slide aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>">
@@ -45,13 +56,15 @@ require __DIR__ . '/includes/header.php';
         </div>
       <?php else: ?>
         <img src="<?= e($heroSlides[0]['url'] ?? hero_image_url()) ?>"
-             alt="<?= e($heroSlides[0]['alt_text'] ?? 'Đặc Sản Châu Đốc An Giang — Mắm cá linh, khô cá lóc đồng, đường thốt nốt chính gốc') ?>"
+             alt="<?= e($heroSlides[0]['alt_text'] ?? ($cfg['store_name'] . ' — ' . $cfg['store_tagline'])) ?>"
              width="1200" height="520" fetchpriority="high">
       <?php endif; ?>
     </div>
     <div class="hero-cta-row">
       <a href="<?= e(url('products.php')) ?>" class="btn btn-primary">Mua sắm ngay</a>
-      <a href="<?= e(url('products.php?category=mam-chau-doc')) ?>" class="btn btn-outline">Xem Mắm Châu Đốc</a>
+      <?php if ($heroCtaCategory !== null): ?>
+        <a href="<?= e(url('products.php?category=' . urlencode($heroCtaCategory['slug']))) ?>" class="btn btn-outline">Xem <?= e($heroCtaCategory['name']) ?></a>
+      <?php endif; ?>
       <a href="<?= e(url('about.php')) ?>" class="btn btn-ghost">Câu chuyện thương hiệu</a>
     </div>
   </div>
@@ -62,7 +75,7 @@ require __DIR__ . '/includes/header.php';
     <div class="section-header">
       <div>
         <h1 class="section-title">Danh mục nổi bật</h1>
-        <p class="section-subtitle">Chọn nhanh đặc sản Châu Đốc theo nhóm món quen thuộc</p>
+        <p class="section-subtitle">Chọn nhanh đặc sản theo nhóm món quen thuộc</p>
       </div>
       <a href="<?= e(url('products.php')) ?>" class="section-link">Xem tất cả →</a>
     </div>
@@ -91,7 +104,7 @@ require __DIR__ . '/includes/header.php';
     <div class="section-header">
       <div>
         <h2 class="section-title">Đặc sản bán chạy &amp; nổi bật</h2>
-        <p class="section-subtitle">6 món đặc sản được khách tin chọn — sẵn quy cách 500g và 1kg</p>
+        <p class="section-subtitle"><?= e(count($bestsellers)) ?> món đặc sản được khách tin chọn — nhiều quy cách đóng gói tiện lợi</p>
       </div>
       <a href="<?= e(url('products.php?sort=bestseller')) ?>" class="section-link">Xem thêm →</a>
     </div>
@@ -144,8 +157,8 @@ require __DIR__ . '/includes/header.php';
           </svg>
         </div>
         <div>
-          <h3>Freeship đơn từ 500.000đ</h3>
-          <p>Phí giao hàng mặc định 30.000đ. Hỗ trợ thanh toán COD và chuyển khoản VietQR.</p>
+          <h3>Freeship đơn từ <?= e(format_price($cfg['free_shipping_threshold'])) ?></h3>
+          <p>Phí giao hàng mặc định <?= e(format_price($cfg['shipping_fee_default'])) ?>. Hỗ trợ thanh toán COD và chuyển khoản VietQR.</p>
         </div>
       </div>
     </div>

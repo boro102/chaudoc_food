@@ -9,14 +9,19 @@ window.DSCD = window.DSCD || {};
   const ORDERS_KEY = 'dscd_orders_v1';
 
   const body = document.body;
+  // Toàn bộ cấu hình lấy từ app_config() phía PHP qua data-attribute ở thẻ body
+  // (includes/header.php) — JS không tự ghi cứng phí ship/ngân hàng/hotline nữa.
   const config = {
     baseUrl: (body.dataset.baseUrl || '/').replace(/\/?$/, '/'),
-    shippingFeeDefault: Number(body.dataset.shippingFee || 30000),
-    freeShippingThreshold: Number(body.dataset.freeshipThreshold || 500000),
-    zaloPhone: body.dataset.zaloPhone || '0900123456',
-    bankName: body.dataset.bankName || 'Vietcombank',
-    accountNo: body.dataset.accountNo || '0123456789',
-    accountName: body.dataset.accountName || 'DAC SAN CHAU DOC',
+    shippingFeeDefault: Number(body.dataset.shippingFee) || 0,
+    freeShippingThreshold: Number(body.dataset.freeshipThreshold) || 0,
+    storeName: body.dataset.storeName || '',
+    hotline: body.dataset.hotline || '',
+    zaloPhone: body.dataset.zaloPhone || '',
+    bankName: body.dataset.bankName || '',
+    bankBin: body.dataset.bankBin || '',
+    accountNo: body.dataset.accountNo || '',
+    accountName: body.dataset.accountName || '',
   };
 
   function url(path) {

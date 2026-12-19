@@ -137,11 +137,11 @@ require __DIR__ . '/includes/header.php';
     <div class="form-grid form-grid-2">
       <div class="form-group">
         <label class="form-label" for="shipping_fee_default"><?= e($fields['shipping_fee_default']['label']) ?> <span class="req">*</span></label>
-        <input id="shipping_fee_default" name="shipping_fee_default" type="number" min="0" class="form-control" value="<?= e((int) ($settings['shipping_fee_default'] ?? 30000)) ?>" required>
+        <input id="shipping_fee_default" name="shipping_fee_default" type="number" min="0" class="form-control" value="<?= e((int) ($settings['shipping_fee_default'] ?? 0)) ?>" required>
       </div>
       <div class="form-group">
         <label class="form-label" for="free_shipping_threshold"><?= e($fields['free_shipping_threshold']['label']) ?> <span class="req">*</span></label>
-        <input id="free_shipping_threshold" name="free_shipping_threshold" type="number" min="0" class="form-control" value="<?= e((int) ($settings['free_shipping_threshold'] ?? 500000)) ?>" required>
+        <input id="free_shipping_threshold" name="free_shipping_threshold" type="number" min="0" class="form-control" value="<?= e((int) ($settings['free_shipping_threshold'] ?? 0)) ?>" required>
       </div>
     </div>
   </div>

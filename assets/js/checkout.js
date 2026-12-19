@@ -180,7 +180,7 @@
         }
 
         if (res.status === 503 && json.code === 'DB_UNAVAILABLE') {
-          // Fallback local demo mode if DB is not yet imported
+          // Dự phòng lưu đơn ở localStorage khi DB chưa sẵn sàng (API trả 503)
           const totals = getCartTotals(items);
           const orderCode = generateOrderCode();
           const fallbackOrder = {
