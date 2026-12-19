@@ -51,7 +51,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
 
     try {
-        if ($action === 'add') {
+        if ($action === 'set_fallback' || $action === 'remove_fallback') {
+            $oldFallbackPath = hero_image_path();
+            $newFallbackPath = null;
+            $newFallbackFile = null;
+            $errors = [];
+
+            if ($action === 'set_fallback') {
+                if (empty($_FILES['fallback_image']['name'])) {
+                    $errors[] = 'Hãy chọn 1 ảnh dự phòng.';
+                } else {
+                    $file = $_FILES['fallback_image'];
+                    if ($file['error'] !== UPLOAD_ERR_OK) {
+                        $errors[] = 'Tải ảnh dự phòng lên thất bại.';
+                    } elseif ($file['size'] > 3 * 1024 * 1024) {
+                        $errors[] = 'Ảnh dự phòng tối đa 3MB.';
+                    } else {
+                        $finfo = new finfo(FILEINFO_MIME_TYPE);
+                        $mime = $finfo->file($file['tmp_name']) ?: '';
+                        $allowed = [
+                            'image/jpeg' => 'jpg',
+                            'image/png'  => 'png',
+                            'image/webp' => 'webp',
+                        ];
+                        if (!isset($allowed[$mime]) || getimagesize($file['tmp_name']) === false) {
+                            $errors[] = 'Ảnh dự phòng chỉ chấp nhận file JPG, PNG hoặc WebP.';
+                        } else {
+                            $uploadDir = __DIR__ . '/../uploads/hero';
+                            if (!is_dir($uploadDir)) {
+                                mkdir($uploadDir, 0775, true);
+                            }
+                            $filename = 'hero-' . time() . '-' . bin2hex(random_bytes(4)) . '.' . $allowed[$mime];
+                            $dest = $uploadDir . '/' . $filename;
+                            if (move_uploaded_file($file['tmp_name'], $dest)) {
+                                $newFallbackPath = '/uploads/hero/' . $filename;
+                                $newFallbackFile = $dest;
+                            } else {
+                                $errors[] = 'Không thể lưu file ảnh dự phòng tải lên.';
+                            }
+                        }
+                    }
+                }
+            }
+
+            if ($errors !== []) {
+                set_flash('error', implode(' ', $errors));
+            } else {
+                try {
+                    $stmt = $pdo->prepare(
+                        'INSERT INTO store_settings (setting_key, setting_value)
+                         VALUES (:k, :v)
+                         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+                    );
+                    $stmt->execute(['k' => 'hero_image', 'v' => $newFallbackPath ?? '']);
+
+                    // Xóa file dự phòng cũ nếu không còn slide nào dùng chung file đó.
+                    if ($oldFallbackPath !== '' && $oldFallbackPath !== $newFallbackPath) {
+                        $ref = $pdo->prepare('SELECT COUNT(*) FROM hero_slides WHERE image_url = :image_url');
+                        $ref->execute(['image_url' => $oldFallbackPath]);
+                        if ((int) $ref->fetchColumn() === 0 && is_file(__DIR__ . '/..' . $oldFallbackPath)) {
+                            unlink(__DIR__ . '/..' . $oldFallbackPath);
+                        }
+                    }
+                    set_flash('success', $action === 'set_fallback'
+                        ? 'Đã cập nhật ảnh dự phòng cho banner.'
+                        : 'Đã xóa ảnh dự phòng, banner sẽ dùng ảnh mặc định khi chưa có slide.');
+                } catch (Throwable $e) {
+                    if ($newFallbackFile !== null && is_file($newFallbackFile)) {
+                        unlink($newFallbackFile);
+                    }
+                    throw $e;
+                }
+            }
+        } elseif ($action === 'add') {
             $files = [];
             if (!empty($_FILES['hero_images']['name']) && is_array($_FILES['hero_images']['name'])) {
                 foreach ($_FILES['hero_images']['name'] as $i => $name) {
@@ -221,8 +293,7 @@ require __DIR__ . '/includes/header.php';
       Thêm nhiều ảnh để banner tự chuyển động, có nút điều hướng trái/phải và chấm chọn ảnh.
       Hiện có <?= e(count($slides)) ?> ảnh, trong đó <?= e($activeCount) ?> ảnh đang hiển thị.
       <?php if ($activeCount === 0): ?>
-        Chưa có slide nào đang hiển thị nên trang chủ đang dùng ảnh hero đơn trong
-        <a href="<?= e(app_url('admin/settings.php')) ?>">Cài đặt cửa hàng</a>.
+        Chưa có slide nào đang hiển thị nên trang chủ đang dùng ảnh dự phòng ở khung phía dưới.
       <?php elseif ($activeCount === 1): ?>
         Chỉ có 1 slide đang hiển thị nên banner chưa chuyển động; thêm ít nhất 1 ảnh nữa để bật slider.
       <?php endif; ?>
@@ -250,6 +321,34 @@ require __DIR__ . '/includes/header.php';
     <button type="submit" class="btn btn-primary">Thêm vào banner</button>
   </div>
 </form>
+
+<div class="panel" style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+  <h2 class="panel-title">Ảnh dự phòng khi chưa có slide</h2>
+  <img src="<?= e(hero_image_url()) ?>" alt="Ảnh dự phòng của banner hiện tại"
+       style="width:100%;height:auto;aspect-ratio:1200/520;object-fit:contain;background:#fdf9f3;border:1px solid var(--border);border-radius:var(--radius-lg);">
+  <p class="section-subtitle">
+    <?= hero_image_path() !== '' ? 'Đang dùng ảnh dự phòng đã tải lên.' : 'Đang dùng ảnh mặc định đi kèm source.' ?>
+    Ảnh này chỉ hiển thị khi không có slide nào đang bật; khi đã có slide, trang chủ ưu tiên slider phía trên.
+  </p>
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:12px;">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="set_fallback">
+    <div class="form-group">
+      <label class="form-label" for="fallback_image">Đổi ảnh dự phòng (JPG, PNG hoặc WebP, tối đa 3MB)</label>
+      <input id="fallback_image" name="fallback_image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" required>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-outline">Lưu ảnh dự phòng</button>
+    </div>
+  </form>
+  <?php if (hero_image_path() !== ''): ?>
+    <form method="post" onsubmit="return confirm('Xóa ảnh dự phòng và quay về ảnh mặc định?');">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="remove_fallback">
+      <button type="submit" class="btn btn-outline btn-sm">Xóa ảnh dự phòng, dùng ảnh mặc định</button>
+    </form>
+  <?php endif; ?>
+</div>
 
 <?php if ($slides === []): ?>
   <div class="panel">
