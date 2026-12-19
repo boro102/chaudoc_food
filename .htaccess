@@ -1,0 +1,21 @@
+# Đặc Sản Châu Đốc — Apache / cPanel Hardening
+
+Options -Indexes
+ServerSignature Off
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block hidden files & sensitive extensions
+<FilesMatch "(^\.|\.(sql|log|bak|env|ini|md)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
