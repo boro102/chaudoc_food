@@ -57,6 +57,40 @@ if ($isEdit) {
 
 $errors = [];
 
+// Quick actions on existing gallery images (set primary / delete)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['image_action'], $_POST['image_id']) && $isEdit) {
+    require_csrf();
+    $imageId = (int) $_POST['image_id'];
+    $action = (string) $_POST['image_action'];
+
+    $imgStmt = $pdo->prepare('SELECT * FROM product_images WHERE id = :id AND product_id = :pid LIMIT 1');
+    $imgStmt->execute(['id' => $imageId, 'pid' => $id]);
+    $targetImg = $imgStmt->fetch();
+
+    if ($targetImg) {
+        if ($action === 'set_primary') {
+            $pdo->prepare('UPDATE product_images SET is_primary = 0 WHERE product_id = :pid')->execute(['pid' => $id]);
+            $pdo->prepare('UPDATE product_images SET is_primary = 1 WHERE id = :id AND product_id = :pid')->execute(['id' => $imageId, 'pid' => $id]);
+            set_flash('success', 'Đã đặt ảnh làm ảnh đại diện chính.');
+        } elseif ($action === 'delete') {
+            $pdo->prepare('DELETE FROM product_images WHERE id = :id AND product_id = :pid')->execute(['id' => $imageId, 'pid' => $id]);
+            // If deleted image was primary, promote the next remaining image
+            if ((int) $targetImg['is_primary'] === 1) {
+                $nextId = $pdo->prepare('SELECT id FROM product_images WHERE product_id = :pid ORDER BY sort_order ASC, id ASC LIMIT 1');
+                $nextId->execute(['pid' => $id]);
+                $promoteId = $nextId->fetchColumn();
+                if ($promoteId) {
+                    $pdo->prepare('UPDATE product_images SET is_primary = 1 WHERE id = :id')->execute(['id' => (int) $promoteId]);
+                }
+            }
+            set_flash('success', 'Đã xóa ảnh khỏi thư viện sản phẩm.');
+        }
+    }
+
+    header('Location: ' . app_url('admin/product-form.php?id=' . $id));
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
 
@@ -379,82 +413,62 @@ require __DIR__ . '/includes/header.php';
     <label class="form-label" for="product_image">Tải ảnh chính mới (JPG/PNG/WebP, tối đa 2MB)</label>
     <input id="product_image" name="product_image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
     <?php if (!empty($images)): ?>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+      <p class="form-hint" style="margin-top:6px;">Thư viện ảnh hiện tại (quản lý đặt ảnh chính / xóa ở khung bên dưới form):</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
         <?php foreach ($images as $img): ?>
-          <img src="<?= e(app_url(ltrim($img['image_url'], '/'))) ?>" alt="" class="admin-thumb" width="56" height="56" style="width:56px;height:56px;">
+          <div style="position:relative;">
+            <img src="<?= e(app_url(ltrim($img['image_url'], '/'))) ?>" alt="" class="admin-thumb" width="56" height="56" style="width:56px;height:56px;<?= (int) $img['is_primary'] === 1 ? 'border:2px solid var(--brand-primary);' : '' ?>">
+            <?php if ((int) $img['is_primary'] === 1): ?>
+              <span class="badge badge-primary" style="position:absolute;bottom:2px;left:2px;font-size:0.62rem;padding:2px 5px;">Chính</span>
+            <?php endif; ?>
+          </div>
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
   </div>
 
   <div>
-    <h2 class="panel-title">Biến thể / Trọng lượng &amp; Giá</h2>
-    <?php foreach ($variants as $idx => $v): ?>
-      <div class="variant-row-card">
-        <input type="hidden" name="variant_id[<?= $idx ?>]" value="<?= (int) $v['id'] ?>">
-        <div class="variant-grid">
-          <div class="form-group">
-            <label class="form-label">Quy cách</label>
-            <input name="variant_label[<?= $idx ?>]" type="text" class="form-control" value="<?= e($v['label']) ?>" placeholder="500g">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Khối lượng (g)</label>
-            <input name="variant_weight[<?= $idx ?>]" type="number" class="form-control" value="<?= (int) $v['weight_grams'] ?>">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Mã SKU</label>
-            <input name="variant_sku[<?= $idx ?>]" type="text" class="form-control" value="<?= e($v['sku']) ?>" placeholder="MCL-500G">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Giá bán (đ)</label>
-            <input name="variant_price[<?= $idx ?>]" type="number" class="form-control" value="<?= (int) $v['price'] ?>">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Giá gốc (đ)</label>
-            <input name="variant_compare[<?= $idx ?>]" type="number" class="form-control" value="<?= e($v['compare_at_price'] ?? '') ?>">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Tồn kho</label>
-            <input name="variant_stock[<?= $idx ?>]" type="number" class="form-control" value="<?= (int) $v['stock_qty'] ?>">
-          </div>
-        </div>
-        <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:0.86rem;font-weight:600;cursor:pointer;">
-          <input type="checkbox" name="variant_active[<?= $idx ?>]" value="1" <?= (int) $v['is_active'] === 1 ? 'checked' : '' ?>> Đang bán biến thể này
-        </label>
-      </div>
-    <?php endforeach; ?>
-    <p class="form-hint">Để thêm 1 biến thể mới nữa, bạn có thể điền vào ô trống bên dưới:</p>
-    <?php $nextIdx = count($variants); ?>
-    <div class="variant-row-card" style="background: var(--bg-surface); border-style: dashed;">
-      <input type="hidden" name="variant_id[<?= $nextIdx ?>]" value="0">
-      <div class="variant-grid">
-        <div class="form-group">
-          <label class="form-label">Quy cách mới</label>
-          <input name="variant_label[<?= $nextIdx ?>]" type="text" class="form-control" placeholder="vd: 250g">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Khối lượng (g)</label>
-          <input name="variant_weight[<?= $nextIdx ?>]" type="number" class="form-control" value="250">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Mã SKU</label>
-          <input name="variant_sku[<?= $nextIdx ?>]" type="text" class="form-control" placeholder="Tự sinh nếu trống">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Giá bán (đ)</label>
-          <input name="variant_price[<?= $nextIdx ?>]" type="number" class="form-control" placeholder="0">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Giá gốc (đ)</label>
-          <input name="variant_compare[<?= $nextIdx ?>]" type="number" class="form-control">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Tồn kho</label>
-          <input name="variant_stock[<?= $nextIdx ?>]" type="number" class="form-control" value="20">
-        </div>
-      </div>
-      <input type="hidden" name="variant_active[<?= $nextIdx ?>]" value="1">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <h2 class="panel-title" style="margin:0;">Biến thể / Trọng lượng &amp; Giá</h2>
+      <button type="button" class="btn btn-outline btn-sm" id="add-variant-btn">+ Thêm biến thể</button>
     </div>
+    <div id="variants-container">
+      <?php foreach ($variants as $idx => $v): ?>
+        <div class="variant-row-card">
+          <input type="hidden" name="variant_id[<?= $idx ?>]" value="<?= (int) $v['id'] ?>">
+          <div class="variant-grid">
+            <div class="form-group">
+              <label class="form-label">Quy cách</label>
+              <input name="variant_label[<?= $idx ?>]" type="text" class="form-control" value="<?= e($v['label']) ?>" placeholder="500g">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Khối lượng (g)</label>
+              <input name="variant_weight[<?= $idx ?>]" type="number" class="form-control" value="<?= (int) $v['weight_grams'] ?>">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mã SKU</label>
+              <input name="variant_sku[<?= $idx ?>]" type="text" class="form-control" value="<?= e($v['sku']) ?>" placeholder="MCL-500G">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giá bán (đ)</label>
+              <input name="variant_price[<?= $idx ?>]" type="number" class="form-control" value="<?= (int) $v['price'] ?>">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giá gốc (đ)</label>
+              <input name="variant_compare[<?= $idx ?>]" type="number" class="form-control" value="<?= e($v['compare_at_price'] ?? '') ?>">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tồn kho</label>
+              <input name="variant_stock[<?= $idx ?>]" type="number" class="form-control" value="<?= (int) $v['stock_qty'] ?>">
+            </div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:0.86rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" name="variant_active[<?= $idx ?>]" value="1" <?= (int) $v['is_active'] === 1 ? 'checked' : '' ?>> Đang bán biến thể này
+          </label>
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <p class="form-hint">Bấm <strong>"+ Thêm biến thể"</strong> để thêm các quy cách khác (250g, 500g, 1kg, hộp quà...).</p>
   </div>
 
   <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -462,5 +476,84 @@ require __DIR__ . '/includes/header.php';
     <a href="<?= e(app_url('admin/products.php')) ?>" class="btn btn-outline">Hủy</a>
   </div>
 </form>
+
+<?php if ($isEdit && !empty($images)): ?>
+  <div class="panel" style="margin-top:18px;">
+    <h2 class="panel-title">Quản lý thư viện ảnh (<?= count($images) ?> ảnh)</h2>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <?php foreach ($images as $img): ?>
+        <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;background:var(--bg-page);display:flex;flex-direction:column;gap:8px;align-items:center;width:140px;">
+          <img src="<?= e(app_url(ltrim($img['image_url'], '/'))) ?>" alt="" style="width:100px;height:100px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--border);">
+          <?php if ((int) $img['is_primary'] === 1): ?>
+            <span class="badge badge-primary">Ảnh chính</span>
+          <?php else: ?>
+            <form method="post" class="inline-form">
+              <?= csrf_field() ?>
+              <input type="hidden" name="image_id" value="<?= (int) $img['id'] ?>">
+              <input type="hidden" name="image_action" value="set_primary">
+              <button type="submit" class="btn btn-outline btn-sm">Đặt chính</button>
+            </form>
+          <?php endif; ?>
+          <form method="post" class="inline-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="image_id" value="<?= (int) $img['id'] ?>">
+            <input type="hidden" name="image_action" value="delete">
+            <button type="submit" class="cart-remove-btn" onclick="return confirm('Xóa ảnh này khỏi sản phẩm?');">Xóa ảnh</button>
+          </form>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+<?php endif; ?>
+
+<script>
+(() => {
+  const btn = document.getElementById('add-variant-btn');
+  const container = document.getElementById('variants-container');
+  if (!btn || !container) return;
+  let nextIdx = <?= (int) count($variants) ?>;
+  btn.addEventListener('click', () => {
+    const idx = nextIdx++;
+    const card = document.createElement('div');
+    card.className = 'variant-row-card';
+    card.innerHTML = `
+      <input type="hidden" name="variant_id[${idx}]" value="0">
+      <div class="variant-grid">
+        <div class="form-group">
+          <label class="form-label">Quy cách</label>
+          <input name="variant_label[${idx}]" type="text" class="form-control" placeholder="vd: 250g">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Khối lượng (g)</label>
+          <input name="variant_weight[${idx}]" type="number" class="form-control" value="250">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mã SKU</label>
+          <input name="variant_sku[${idx}]" type="text" class="form-control" placeholder="Tự sinh nếu trống">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giá bán (đ)</label>
+          <input name="variant_price[${idx}]" type="number" class="form-control" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giá gốc (đ)</label>
+          <input name="variant_compare[${idx}]" type="number" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tồn kho</label>
+          <input name="variant_stock[${idx}]" type="number" class="form-control" value="20">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:600;cursor:pointer;">
+          <input type="checkbox" name="variant_active[${idx}]" value="1" checked> Đang bán biến thể này
+        </label>
+        <button type="button" class="cart-remove-btn" data-remove-variant>Bỏ dòng</button>
+      </div>`;
+    card.querySelector('[data-remove-variant]').addEventListener('click', () => card.remove());
+    container.appendChild(card);
+  });
+})();
+</script>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -51,7 +51,11 @@ $appJsConfig = [
       data-account-name="<?= e($cfg['vietqr_account_name']) ?>">
 
   <div class="announcement-bar">
-    Đặc sản chính gốc Châu Đốc — <strong>Miễn phí giao hàng</strong> cho đơn từ <strong><?= e(format_price($cfg['free_shipping_threshold'])) ?></strong>
+    <?php if (!empty($cfg['announcement_text'])): ?>
+      <?= e($cfg['announcement_text']) ?>
+    <?php else: ?>
+      Đặc sản chính gốc Châu Đốc — <strong>Miễn phí giao hàng</strong> cho đơn từ <strong><?= e(format_price($cfg['free_shipping_threshold'])) ?></strong>
+    <?php endif; ?>
   </div>
 
   <header class="site-header">

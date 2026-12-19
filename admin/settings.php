@@ -13,6 +13,9 @@ $fields = [
     'hotline'                 => ['label' => 'Hotline đặt hàng', 'type' => 'text', 'required' => true],
     'zalo_phone'              => ['label' => 'Số Zalo (chỉ chữ số)', 'type' => 'text', 'required' => true],
     'store_address'           => ['label' => 'Địa chỉ cửa hàng', 'type' => 'text', 'required' => false],
+    'email'                   => ['label' => 'Email liên hệ', 'type' => 'text', 'required' => false],
+    'opening_hours'           => ['label' => 'Giờ mở cửa', 'type' => 'text', 'required' => false],
+    'announcement_text'       => ['label' => 'Thanh thông báo đầu trang', 'type' => 'text', 'required' => false],
     'shipping_fee_default'    => ['label' => 'Phí giao hàng mặc định (VNĐ)', 'type' => 'number', 'required' => true],
     'free_shipping_threshold' => ['label' => 'Ngưỡng miễn phí vận chuyển (VNĐ)', 'type' => 'number', 'required' => true],
     'vietqr_bank_name'        => ['label' => 'Ngân hàng nhận VietQR', 'type' => 'text', 'required' => true],
@@ -106,6 +109,20 @@ require __DIR__ . '/includes/header.php';
     <div class="form-group" style="margin-top:14px;">
       <label class="form-label" for="store_address"><?= e($fields['store_address']['label']) ?></label>
       <input id="store_address" name="store_address" type="text" class="form-control" value="<?= e($settings['store_address'] ?? '') ?>">
+    </div>
+    <div class="form-grid form-grid-2" style="margin-top:14px;">
+      <div class="form-group">
+        <label class="form-label" for="email"><?= e($fields['email']['label']) ?></label>
+        <input id="email" name="email" type="email" class="form-control" value="<?= e($settings['email'] ?? '') ?>">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="opening_hours"><?= e($fields['opening_hours']['label']) ?></label>
+        <input id="opening_hours" name="opening_hours" type="text" class="form-control" value="<?= e($settings['opening_hours'] ?? '') ?>" placeholder="07:00 – 20:00 (Thứ 2 – Chủ nhật)">
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:14px;">
+      <label class="form-label" for="announcement_text"><?= e($fields['announcement_text']['label']) ?></label>
+      <input id="announcement_text" name="announcement_text" type="text" class="form-control" value="<?= e($settings['announcement_text'] ?? '') ?>" placeholder="Để trống sẽ tự hiện thông báo freeship mặc định">
     </div>
   </div>
 
