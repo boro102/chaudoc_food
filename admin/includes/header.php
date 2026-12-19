@@ -37,6 +37,7 @@ $flash = pull_flash();
         <nav class="admin-nav" aria-label="Điều hướng quản trị">
           <a href="<?= e(app_url('admin/index.php')) ?>" class="<?= $adminActive === 'dashboard' ? 'is-active' : '' ?>">Tổng quan</a>
           <a href="<?= e(app_url('admin/orders.php')) ?>" class="<?= $adminActive === 'orders' ? 'is-active' : '' ?>">Đơn hàng</a>
+          <a href="<?= e(app_url('admin/categories.php')) ?>" class="<?= $adminActive === 'categories' ? 'is-active' : '' ?>">Danh mục</a>
           <a href="<?= e(app_url('admin/products.php')) ?>" class="<?= $adminActive === 'products' ? 'is-active' : '' ?>">Sản phẩm</a>
           <a href="<?= e(app_url('admin/settings.php')) ?>" class="<?= $adminActive === 'settings' ? 'is-active' : '' ?>">Cài đặt</a>
           <a href="<?= e(app_url('index.php')) ?>" target="_blank" rel="noopener noreferrer">Xem shop ↗</a>
