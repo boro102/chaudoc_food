@@ -1,0 +1,28 @@
+# Environment & local config secrets
+.env
+.env.*
+!.env.example
+config/local.php
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Logs & temp files
+*.log
+*.tmp
+*.bak
+*.swp
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Database dumps
+*.sql.gz
+*.dump
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
