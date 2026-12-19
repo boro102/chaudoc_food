@@ -72,9 +72,30 @@ function url(string $path = ''): string
     return ($base === '' ? '' : $base) . '/' . $clean;
 }
 
+/**
+ * URL cho file tĩnh local (CSS/JS/ảnh) kèm ?v=<thời gian sửa file> để
+ * trình duyệt tự tải bản mới sau mỗi lần cập nhật source, tránh dính
+ * cache CSS/JS cũ (ví dụ markup slider mới nhưng CSS vẫn là bản cũ).
+ * File không tồn tại hoặc đường dẫn ngoài (http...) thì giữ nguyên URL.
+ */
 function asset_url(string $path): string
 {
-    return url(ltrim($path, '/'));
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    $clean = ltrim($path, '/');
+    $url = url($clean);
+    if (str_contains($clean, '?')) {
+        return $url;
+    }
+    $file = dirname(__DIR__) . '/' . $clean;
+    if (is_file($file)) {
+        $version = filemtime($file);
+        if ($version !== false) {
+            $url .= '?v=' . $version;
+        }
+    }
+    return $url;
 }
 
 /**

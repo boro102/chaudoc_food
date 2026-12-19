@@ -10,6 +10,7 @@
 }
 
 .hero-frame {
+  position: relative;
   background-color: #fdf9f3;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -17,10 +18,13 @@
   box-shadow: var(--shadow-xs);
 }
 
-.hero-frame img {
+.hero-frame img,
+.hero-slide img {
   display: block;
   width: 100%;
   height: auto;
+  /* Khung tỷ lệ cố định + contain: ảnh khác tỷ lệ được canh gọn trong khung,
+     không bị cắt chữ trên banner và không nhảy chiều cao khi chuyển slide. */
   aspect-ratio: 1200 / 520;
   object-fit: contain;
 }
@@ -29,6 +33,7 @@
 .hero-slider {
   position: relative;
   overflow: hidden;
+  width: 100%;
   outline: none;
 }
 
@@ -38,11 +43,14 @@
 
 .hero-track {
   display: flex;
-  transition: transform 0.55s ease;
+  align-items: center;
+  transition: transform 0.45s ease;
+  will-change: transform;
 }
 
 .hero-slide {
   flex: 0 0 100%;
+  min-width: 100%;
   margin: 0;
 }
 
@@ -70,6 +78,12 @@
   transform: translateY(-50%) scale(1.06);
 }
 
+.hero-nav:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+  background: #fff;
+}
+
 .hero-nav-prev { left: 14px; }
 .hero-nav-next { right: 14px; }
 
@@ -80,6 +94,9 @@
   transform: translateX(-50%);
   display: flex;
   gap: 8px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(40, 28, 20, 0.32);
   z-index: 2;
 }
 
@@ -87,16 +104,25 @@
   width: 10px;
   height: 10px;
   padding: 0;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 999px;
-  background: rgba(60, 45, 35, 0.28);
+  background: rgba(255, 255, 255, 0.55);
   cursor: pointer;
   transition: width 0.25s ease, background 0.25s ease;
 }
 
+.hero-dot:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.hero-dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .hero-dot.is-active {
   width: 26px;
-  background: var(--brand-primary, #b3402a);
+  background: #fff;
 }
 
 @media (max-width: 639px) {
