@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Combo quà biếu">
+  <defs>
+    <linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F3EC"/>
+      <stop offset="100%" stop-color="#ECE0CE"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#cg)"/>
+  <circle cx="385" cy="95" r="90" fill="#FFFFFF" opacity="0.45"/>
+  <circle cx="95" cy="290" r="110" fill="#FFFFFF" opacity="0.35"/>
+
+  <rect x="44" y="54" width="392" height="252" rx="22" fill="#FFFFFF" opacity="0.82" stroke="#7C3E2A" stroke-opacity="0.18" stroke-width="2"/>
+
+  <circle cx="240" cy="138" r="42" fill="#7C3E2A" opacity="0.12"/>
+  <circle cx="240" cy="138" r="24" fill="#7C3E2A" opacity="0.88"/>
+  <path d="M229 138 L240 127 L251 138 L240 149 Z" fill="#FFFFFF"/>
+
+  <text x="240" y="218" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" fill="#2B2118">Combo quà biếu</text>
+  <text x="240" y="248" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" fill="#5C4E41">Đóng hộp chỉn chu</text>
+
+  <rect x="98" y="266" width="284" height="26" rx="13" fill="#7C3E2A" opacity="0.1"/>
+  <text x="240" y="284" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#7C3E2A">QUÀ MIỀN TÂY • CHÂU ĐỐC</text>
+</svg>

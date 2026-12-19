@@ -1,0 +1,293 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Escape HTML an toàn chống XSS.
+ */
+function e(string|int|float|null $value): string
+{
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Định dạng tiền tệ chuẩn Việt Nam: 85.000đ
+ */
+function format_price(int|float|null $amount): string
+{
+    return number_format((float) ($amount ?? 0), 0, ',', '.') . 'đ';
+}
+
+/**
+ * Tính base path linh hoạt để chạy đúng cả khi đặt ở:
+ * - php -S localhost:8000 (doc root = project root -> '')
+ * - XAMPP http://localhost/chaudoc_food/ (-> '/chaudoc_food')
+ */
+function base_path(): string
+{
+    static $base = null;
+    if ($base !== null) {
+        return $base;
+    }
+
+    $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $dir = rtrim(dirname($scriptName), '/');
+    $base = ($dir === '' || $dir === '.') ? '' : $dir;
+    return $base;
+}
+
+/**
+ * Tạo URL nội bộ an toàn theo base path.
+ */
+function url(string $path = ''): string
+{
+    $clean = ltrim($path, '/');
+    $base = base_path();
+    if ($clean === '') {
+        return $base === '' ? '/' : $base . '/';
+    }
+    return ($base === '' ? '' : $base) . '/' . $clean;
+}
+
+/**
+ * Tạo URL cho asset tĩnh (CSS/JS/Uploads).
+ */
+function asset_url(string $path): string
+{
+    return url(ltrim($path, '/'));
+}
+
+/**
+ * Lấy mảng config cửa hàng.
+ */
+function app_config(): array
+{
+    static $config = null;
+    if ($config === null) {
+        $config = require __DIR__ . '/../config/app.php';
+    }
+    return $config;
+}
+
+/**
+ * Tải mock data tập trung (sau này thay bằng truy vấn PDO MySQL).
+ */
+function mock_data(): array
+{
+    static $data = null;
+    if ($data === null) {
+        $data = require __DIR__ . '/../data/mock_data.php';
+    }
+    return $data;
+}
+
+/**
+ * Lấy danh sách danh mục đang hoạt động, đã sắp xếp theo sort_order.
+ */
+function get_categories(): array
+{
+    $categories = array_filter(
+        mock_data()['categories'],
+        static fn(array $c): bool => (int) $c['is_active'] === 1
+    );
+    usort($categories, static fn(array $a, array $b): int => (int) $a['sort_order'] <=> (int) $b['sort_order']);
+    return array_values($categories);
+}
+
+/**
+ * Tìm danh mục theo slug hoặc id.
+ */
+function find_category_by_id(int $id): ?array
+{
+    foreach (get_categories() as $category) {
+        if ((int) $category['id'] === $id) {
+            return $category;
+        }
+    }
+    return null;
+}
+
+function find_category_by_slug(string $slug): ?array
+{
+    foreach (get_categories() as $category) {
+        if ($category['slug'] === $slug) {
+            return $category;
+        }
+    }
+    return null;
+}
+
+/**
+ * Gắn thêm category, images, variants, min_price, max_price, primary_image cho từng sản phẩm.
+ */
+function hydrate_product(array $product): array
+{
+    $data = mock_data();
+    $productId = (int) $product['id'];
+
+    $images = array_values(array_filter(
+        $data['product_images'],
+        static fn(array $img): bool => (int) $img['product_id'] === $productId
+    ));
+    usort($images, static function (array $a, array $b): int {
+        if ((int) $a['is_primary'] !== (int) $b['is_primary']) {
+            return (int) $b['is_primary'] <=> (int) $a['is_primary'];
+        }
+        return (int) $a['sort_order'] <=> (int) $b['sort_order'];
+    });
+
+    $variants = array_values(array_filter(
+        $data['product_variants'],
+        static fn(array $v): bool => (int) $v['product_id'] === $productId && (int) $v['is_active'] === 1
+    ));
+    usort($variants, static fn(array $a, array $b): int => (int) $a['sort_order'] <=> (int) $b['sort_order']);
+
+    $prices = array_column($variants, 'price');
+    $minPrice = $prices ? min($prices) : 0;
+    $maxPrice = $prices ? max($prices) : 0;
+    $comparePrices = array_values(array_filter(
+        array_column($variants, 'compare_at_price'),
+        static fn($val): bool => $val !== null && (int) $val > 0
+    ));
+    $totalStock = array_sum(array_map(static fn(array $v): int => (int) $v['stock_qty'], $variants));
+
+    $product['category'] = find_category_by_id((int) $product['category_id']);
+    $product['images'] = $images;
+    $product['primary_image'] = $images[0]['image_url'] ?? '/uploads/products/mam-ca-linh.svg';
+    $product['variants'] = $variants;
+    $product['min_price'] = (int) $minPrice;
+    $product['max_price'] = (int) $maxPrice;
+    $product['has_discount'] = !empty($comparePrices) && $comparePrices[0] > $minPrice;
+    $product['compare_at_min'] = $product['has_discount'] ? (int) min($comparePrices) : null;
+    $product['total_stock'] = $totalStock;
+    $product['variant_summary'] = implode(' / ', array_column($variants, 'label'));
+
+    return $product;
+}
+
+/**
+ * Lấy tất cả sản phẩm đang hoạt động.
+ */
+function get_products(): array
+{
+    $products = array_filter(
+        mock_data()['products'],
+        static fn(array $p): bool => (int) $p['is_active'] === 1
+    );
+    usort($products, static fn(array $a, array $b): int => (int) $a['sort_order'] <=> (int) $b['sort_order']);
+    return array_values(array_map('hydrate_product', $products));
+}
+
+/**
+ * Tìm sản phẩm theo slug.
+ */
+function find_product_by_slug(string $slug): ?array
+{
+    foreach (get_products() as $product) {
+        if ($product['slug'] === $slug) {
+            return $product;
+        }
+    }
+    return null;
+}
+
+/**
+ * Đếm số sản phẩm theo từng danh mục.
+ */
+function count_products_by_category(int $categoryId): int
+{
+    $count = 0;
+    foreach (get_products() as $product) {
+        if ((int) $product['category_id'] === $categoryId) {
+            $count++;
+        }
+    }
+    return $count;
+}
+
+/**
+ * Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không phân biệt dấu.
+ */
+function normalize_search_text(string $text): string
+{
+    $text = mb_strtolower(trim($text), 'UTF-8');
+    $map = [
+        'à' => 'a', 'á' => 'a', 'ạ' => 'a', 'ả' => 'a', 'ã' => 'a',
+        'â' => 'a', 'ầ' => 'a', 'ấ' => 'a', 'ậ' => 'a', 'ẩ' => 'a', 'ẫ' => 'a',
+        'ă' => 'a', 'ằ' => 'a', 'ắ' => 'a', 'ặ' => 'a', 'ẳ' => 'a', 'ẵ' => 'a',
+        'è' => 'e', 'é' => 'e', 'ẹ' => 'e', 'ẻ' => 'e', 'ẽ' => 'e',
+        'ê' => 'e', 'ề' => 'e', 'ế' => 'e', 'ệ' => 'e', 'ể' => 'e', 'ễ' => 'e',
+        'ì' => 'i', 'í' => 'i', 'ị' => 'i', 'ỉ' => 'i', 'ĩ' => 'i',
+        'ò' => 'o', 'ó' => 'o', 'ọ' => 'o', 'ỏ' => 'o', 'õ' => 'o',
+        'ô' => 'o', 'ồ' => 'o', 'ố' => 'o', 'ộ' => 'o', 'ổ' => 'o', 'ỗ' => 'o',
+        'ơ' => 'o', 'ờ' => 'o', 'ớ' => 'o', 'ợ' => 'o', 'ở' => 'o', 'ỡ' => 'o',
+        'ù' => 'u', 'ú' => 'u', 'ụ' => 'u', 'ủ' => 'u', 'ũ' => 'u',
+        'ư' => 'u', 'ừ' => 'u', 'ứ' => 'u', 'ự' => 'u', 'ử' => 'u', 'ữ' => 'u',
+        'ỳ' => 'y', 'ý' => 'y', 'ỵ' => 'y', 'ỷ' => 'y', 'ỹ' => 'y',
+        'đ' => 'd',
+    ];
+    return strtr($text, $map);
+}
+
+/**
+ * Lọc và sắp xếp sản phẩm theo category slug, keyword, sort.
+ */
+function query_products(?string $categorySlug = null, ?string $keyword = null, string $sort = 'featured'): array
+{
+    $items = get_products();
+
+    if ($categorySlug !== null && $categorySlug !== '') {
+        $items = array_values(array_filter(
+            $items,
+            static fn(array $p): bool => ($p['category']['slug'] ?? '') === $categorySlug
+        ));
+    }
+
+    if ($keyword !== null && trim($keyword) !== '') {
+        $needle = normalize_search_text($keyword);
+        $items = array_values(array_filter(
+            $items,
+            static function (array $p) use ($needle): bool {
+                $haystack = normalize_search_text(
+                    $p['name'] . ' ' . ($p['short_description'] ?? '') . ' ' . ($p['category']['name'] ?? '')
+                );
+                return str_contains($haystack, $needle);
+            }
+        ));
+    }
+
+    usort($items, static function (array $a, array $b) use ($sort): int {
+        return match ($sort) {
+            'bestseller' => ((int) $b['is_bestseller'] <=> (int) $a['is_bestseller']) ?: ((int) $a['sort_order'] <=> (int) $b['sort_order']),
+            'price_asc'  => ($a['min_price'] <=> $b['min_price']) ?: ((int) $a['sort_order'] <=> (int) $b['sort_order']),
+            'price_desc' => ($b['min_price'] <=> $a['min_price']) ?: ((int) $a['sort_order'] <=> (int) $b['sort_order']),
+            default      => ((int) $b['is_featured'] <=> (int) $a['is_featured']) ?: ((int) $a['sort_order'] <=> (int) $b['sort_order']),
+        };
+    });
+
+    return $items;
+}
+
+/**
+ * Tính phí ship theo tạm tính.
+ */
+function calculate_shipping_fee(int $subtotal): int
+{
+    $config = app_config();
+    if ($subtotal <= 0 || $subtotal >= (int) $config['free_shipping_threshold']) {
+        return 0;
+    }
+    return (int) $config['shipping_fee_default'];
+}
+
+/**
+ * Link Zalo kèm sẵn tin nhắn.
+ */
+function zalo_link(string $message = ''): string
+{
+    $phone = app_config()['zalo_phone'];
+    $base = 'https://zalo.me/' . rawurlencode($phone);
+    if ($message === '') {
+        return $base;
+    }
+    return $base . '?text=' . rawurlencode($message);
+}

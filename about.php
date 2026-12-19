@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/includes/helpers.php';
+
+$pageTitle = 'Giới thiệu';
+$activeNav = 'about';
+$breadcrumbs = [
+    ['label' => 'Trang chủ', 'url' => url('index.php')],
+    ['label' => 'Giới thiệu'],
+];
+
+require __DIR__ . '/includes/header.php';
+?>
+
+<div class="container">
+  <?php require __DIR__ . '/includes/components/breadcrumb.php'; ?>
+
+  <section class="section" style="padding-top: 12px;">
+    <div class="panel prose">
+      <h1 class="section-title">Câu chuyện Đặc Sản Châu Đốc</h1>
+      <p>
+        Nhắc đến Châu Đốc (An Giang) là nhắc đến thủ phủ của những hũ mắm cá linh, mắm cá sặc, mắm thái thơm nồng, những mẻ khô cá lóc đồng phơi nắng tự nhiên, đường thốt nốt ngọt dịu vùng Bảy Núi và tung lò mò béo thơm.
+      </p>
+      <p>
+        <strong>Đặc Sản Châu Đốc</strong> ra đời với mong muốn đưa những món đặc sản đúng vị quê nhà đến bàn ăn của gia đình bạn trên khắp cả nước — chọn lọc nguyên liệu tươi ngon, quy trình đóng gói sạch sẽ và giá bán minh bạch theo từng trọng lượng (500g / 1kg).
+      </p>
+
+      <h2>Cam kết của chúng tôi</h2>
+      <ul>
+        <li><strong>Nguồn gốc rõ ràng:</strong> 100% sản phẩm tuyển chọn từ Châu Đốc — An Giang.</li>
+        <li><strong>Đóng gói cẩn thận:</strong> Hũ mắm đậy kín nắp, khô và lạp xưởng hút chân không kỹ lưỡng trước khi gửi đi.</li>
+        <li><strong>Minh bạch giá &amp; quy cách:</strong> Dễ chọn trọng lượng 500g hoặc 1kg tùy nhu cầu dùng trong gia đình hay biếu tặng.</li>
+      </ul>
+
+      <div style="margin-top: 8px;">
+        <a href="<?= e(url('products.php')) ?>" class="btn btn-primary">Khám phá sản phẩm</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<?php require __DIR__ . '/includes/footer.php'; ?>

@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Design Tokens — Đặc Sản Châu Đốc (An Giang)
+   Phong cách: Nền kem ấm sạch sẽ, nhấn đỏ gạch/nâu đất + xanh lá thốt nốt trầm
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --bg-page: #faf6f0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2ebe0;
+  --bg-muted: #ebe2d4;
+
+  --border: #e5dacb;
+  --border-strong: #cbbba5;
+
+  --text-primary: #2b2118;
+  --text-secondary: #5c4e41;
+  --text-muted: #847466;
+  --text-inverse: #ffffff;
+
+  --brand-primary: #a63a2b;
+  --brand-primary-hover: #8c2e21;
+  --brand-primary-soft: #f9ebe8;
+
+  --brand-accent: #2f5d46;
+  --brand-accent-hover: #244936;
+  --brand-accent-soft: #e8f0ec;
+
+  --brand-gold: #c68b2c;
+  --brand-gold-soft: #fbf4e4;
+
+  --success: #2a6f4e;
+  --success-soft: #e7f3ec;
+  --warning: #b4690e;
+  --warning-soft: #fef3e2;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --zalo: #0068ff;
+
+  /* Typography */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(43, 33, 24, 0.05);
+  --shadow-sm: 0 4px 12px rgba(43, 33, 24, 0.07);
+  --shadow-md: 0 10px 28px rgba(43, 33, 24, 0.12);
+  --shadow-lg: 0 18px 42px rgba(43, 33, 24, 0.18);
+
+  /* Layout */
+  --container-max: 1200px;
+  --header-height: 64px;
+  --touch-target: 44px;
+
+  /* Z-index layers */
+  --z-header: 40;
+  --z-sticky-bar: 45;
+  --z-floating: 50;
+  --z-backdrop: 90;
+  --z-drawer: 100;
+  --z-toast: 120;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 150ms var(--ease);
+  --t-base: 240ms var(--ease);
+}

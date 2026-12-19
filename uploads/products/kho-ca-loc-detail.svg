@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Khô cá lóc đồng">
+  <defs>
+    <linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEDFCA"/>
+      <stop offset="100%" stop-color="#FBF6EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#pg)"/>
+  <circle cx="300" cy="255" r="190" fill="#FFFFFF" opacity="0.45"/>
+
+  <rect x="44" y="40" width="194" height="36" rx="18" fill="#FFFFFF" opacity="0.92"/>
+  <text x="141" y="63" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#A0622A">ĐÓNG GÓI SẠCH SẼ</text>
+
+    <g transform="translate(165,112)">
+    <ellipse cx="135" cy="272" rx="108" ry="18" fill="#5C4E41" opacity="0.14"/>
+    <rect x="28" y="36" width="214" height="230" rx="24" fill="#FFFFFF" stroke="#D5C4AE" stroke-width="4"/>
+    <rect x="44" y="54" width="182" height="194" rx="16" fill="#A0622A" opacity="0.15"/>
+    <!-- Stylized fish silhouettes -->
+    <path d="M84 128 Q 135 90 186 128 Q 135 166 84 128 Z" fill="#A0622A" opacity="0.88"/>
+    <polygon points="180,128 206,110 206,146" fill="#A0622A" opacity="0.88"/>
+    <circle cx="105" cy="123" r="4" fill="#FFFFFF"/>
+    <path d="M74 188 Q 125 152 176 188 Q 125 224 74 188 Z" fill="#6E411A" opacity="0.84"/>
+    <polygon points="170,188 196,170 196,206" fill="#6E411A" opacity="0.84"/>
+    <circle cx="95" cy="183" r="4" fill="#FFFFFF"/>
+    <rect x="78" y="214" width="114" height="26" rx="8" fill="#FDF9F3" stroke="#D5C4AE" stroke-width="1.5"/>
+    <text x="135" y="232" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#A0622A">HÚT CHÂN KHÔNG</text>
+  </g>
+
+  <text x="300" y="454" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="31" font-weight="800" fill="#2B2118">Khô cá lóc đồng</text>
+  <text x="300" y="490" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#5C4E41">Ảnh chi tiết quy cách • 500g / 1kg</text>
+  <rect x="172" y="512" width="256" height="40" rx="20" fill="#FFFFFF" stroke="#A0622A" stroke-opacity="0.28" stroke-width="1.5"/>
+  <text x="300" y="538" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#A0622A">Hút chân không / Hũ kín nắp</text>
+</svg>
