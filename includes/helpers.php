@@ -78,6 +78,29 @@ function asset_url(string $path): string
 }
 
 /**
+ * Đường dẫn ảnh hero đã tải lên trong admin (rỗng nếu đang dùng ảnh mặc định).
+ * Chỉ chấp nhận file nằm trong /uploads/hero/ để tránh giá trị lạ trong DB.
+ */
+function hero_image_path(): string
+{
+    $path = trim((string) (app_config()['hero_image'] ?? ''));
+    if ($path === '' || !preg_match('#^/uploads/hero/[A-Za-z0-9._-]+$#', $path)) {
+        return '';
+    }
+    return is_file(dirname(__DIR__) . $path) ? $path : '';
+}
+
+/**
+ * URL ảnh hero trang chủ: ưu tiên ảnh tải lên trong admin,
+ * chưa có hoặc file đã bị xóa thì dùng ảnh mặc định đi kèm source.
+ */
+function hero_image_url(): string
+{
+    $path = hero_image_path();
+    return asset_url($path !== '' ? ltrim($path, '/') : 'assets/images/hero-banner.svg');
+}
+
+/**
  * Lấy mảng config cửa hàng (ưu tiên `store_settings` trong MySQL).
  */
 function app_config(): array

@@ -219,6 +219,7 @@ INSERT INTO `store_settings` (`setting_key`, `setting_value`, `description`) VAL
 ('hotline', '0900 123 456', 'Số điện thoại hotline đặt hàng'),
 ('zalo_phone', '0900123456', 'Số Zalo liên hệ (chỉ chữ số)'),
 ('store_address', 'Chợ Châu Đốc, TP. Châu Đốc, An Giang', 'Địa chỉ cửa hàng'),
+('hero_image', '', 'Ảnh hero trang chủ tải lên trong admin (để trống dùng ảnh mặc định)'),
 ('shipping_fee_default', '30000', 'Phí giao hàng mặc định (VNĐ)'),
 ('free_shipping_threshold', '500000', 'Mức tối thiểu để miễn phí vận chuyển (VNĐ)'),
 ('vietqr_bank_name', 'Vietcombank', 'Ngân hàng nhận chuyển khoản VietQR'),

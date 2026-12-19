@@ -14,6 +14,7 @@ return [
     'email'                   => 'cskh@dacsanchaudoc.local',
     'store_address'           => 'Chợ Châu Đốc, TP. Châu Đốc, An Giang',
     'opening_hours'           => '07:00 – 20:00 (Thứ 2 – Chủ nhật)',
+    'hero_image'              => '',
     'shipping_fee_default'    => 30000,
     'free_shipping_threshold' => 500000,
     'vietqr_bank_name'        => 'Vietcombank',

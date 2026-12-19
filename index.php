@@ -16,7 +16,7 @@ require __DIR__ . '/includes/header.php';
 <section class="hero-section">
   <div class="container">
     <div class="hero-frame">
-      <img src="<?= e(asset_url('assets/images/hero-banner.svg')) ?>"
+      <img src="<?= e(hero_image_url()) ?>"
            alt="Đặc Sản Châu Đốc An Giang — Mắm cá linh, khô cá lóc đồng, đường thốt nốt chính gốc"
            width="1200" height="520" fetchpriority="high">
     </div>
