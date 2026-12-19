@@ -1,5 +1,5 @@
 /* ==========================================================================
-   order-success.js — Hiển thị mã đơn mô phỏng, COD / VietQR, Copy & Báo CK
+   order-success.js — Đọc đơn từ MySQL (qua data-server-order) hoặc localStorage
    ========================================================================== */
 (() => {
   const root = document.querySelector('[data-order-success]');
@@ -10,15 +10,27 @@
     url, config, showToast,
   } = window.DSCD;
 
-  const params = new URLSearchParams(window.location.search);
-  const codeParam = params.get('code') || '';
-  const order = getLastOrder(codeParam);
+  const isFromDb = root.dataset.fromDb === '1';
+  let order = null;
+
+  if (isFromDb && root.dataset.serverOrder) {
+    try {
+      order = JSON.parse(root.dataset.serverOrder);
+    } catch (_err) {
+      order = null;
+    }
+  }
+
+  if (!order) {
+    const params = new URLSearchParams(window.location.search);
+    order = getLastOrder(params.get('code') || '');
+  }
 
   if (!order) {
     root.innerHTML = `
       <div class="empty-state" style="margin-top:16px;">
-        <h2>Không tìm thấy thông tin đơn hàng mẫu</h2>
-        <p>Đơn hàng mô phỏng được lưu cục bộ trên trình duyệt sau khi bạn đặt tại trang Thanh toán.</p>
+        <h2>Không tìm thấy thông tin đơn hàng</h2>
+        <p>Vui lòng kiểm tra lại mã đơn hàng hoặc quay về trang sản phẩm.</p>
         <a href="${escapeHTML(url('products.php'))}" class="btn btn-primary">Xem sản phẩm</a>
       </div>`;
     return;
@@ -27,7 +39,7 @@
   function renderQRPlaceholderSvg(code) {
     const safeCode = escapeHTML(code);
     return `
-      <svg viewBox="0 0 180 180" role="img" aria-label="Mã VietQR mô phỏng cho đơn ${safeCode}">
+      <svg viewBox="0 0 180 180" role="img" aria-label="Mã VietQR cho đơn ${safeCode}">
         <rect width="180" height="180" rx="10" fill="#ffffff" stroke="#e5dacb" stroke-width="2"/>
         <rect x="16" y="16" width="44" height="44" rx="4" fill="none" stroke="#2b2118" stroke-width="6"/>
         <rect x="28" y="28" width="20" height="20" fill="#2b2118"/>
@@ -56,17 +68,20 @@
 
   function paymentBadgeHTML(status) {
     if (status === 'customer_reported_paid') {
-      return '<span class="badge badge-warning">Đã báo chuyển khoản (chờ xác nhận)</span>';
+      return '<span class="badge badge-warning">Đã báo chuyển khoản (chờ Admin xác nhận)</span>';
     }
     if (status === 'paid') {
-      return '<span class="badge badge-success">Đã thanh toán</span>';
+      return '<span class="badge badge-success">Đã xác nhận thanh toán</span>';
+    }
+    if (status === 'refunded') {
+      return '<span class="badge badge-warning">Đã hoàn tiền</span>';
     }
     return '<span class="badge badge-danger">Chưa thanh toán</span>';
   }
 
   function renderOrder(currentOrder) {
     const isVietQR = currentOrder.payment_method === 'vietqr';
-    const shipText = currentOrder.shipping_fee === 0 ? 'Miễn phí' : formatVND(currentOrder.shipping_fee);
+    const shipText = Number(currentOrder.shipping_fee) === 0 ? 'Miễn phí' : formatVND(currentOrder.shipping_fee);
     const fullAddress = `${currentOrder.address_detail}, ${currentOrder.ward}, ${currentOrder.district}, ${currentOrder.province}`;
     const zaloText = `Chào Đặc Sản Châu Đốc, mình vừa đặt đơn ${currentOrder.order_code} (${formatVND(currentOrder.total_amount)}).`;
     const zaloHref = `https://zalo.me/${encodeURIComponent(config.zaloPhone)}?text=${encodeURIComponent(zaloText)}`;
@@ -77,59 +92,40 @@
         <strong class="tabular-nums">${escapeHTML(formatVND(item.line_total))}</strong>
       </div>`).join('');
 
+    const reportAction = currentOrder.payment_status === 'unpaid'
+      ? '<button type="button" class="btn btn-accent" data-mark-paid>Tôi đã chuyển khoản</button>'
+      : currentOrder.payment_status === 'customer_reported_paid'
+        ? '<div class="alert alert-success" style="width:100%;">Bạn đã báo chuyển khoản. Admin sẽ kiểm tra và xác nhận thủ công sớm nhất.</div>'
+        : '';
+
     const paymentSection = isVietQR ? `
       <div class="panel" style="margin-top:18px;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
           <h2 class="panel-title" style="margin:0;">Thanh toán chuyển khoản VietQR</h2>
           ${paymentBadgeHTML(currentOrder.payment_status)}
         </div>
-        <div class="alert alert-warning" style="margin-bottom:16px;">
-          <strong>Bản xem trước giao diện (Mock Data):</strong> Mã QR bên dưới chỉ để mô phỏng UI ở Giai đoạn 1 — vui lòng không chuyển tiền thật.
-        </div>
         <div class="vietqr-card">
           <div class="qr-preview-box">
             ${renderQRPlaceholderSvg(currentOrder.order_code)}
-            <div style="font-size:0.78rem;color:var(--text-muted);">Mã QR mô phỏng • ${escapeHTML(currentOrder.order_code)}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Nội dung: ${escapeHTML(currentOrder.order_code)}</div>
           </div>
           <div>
+            <div class="bank-row"><div><div class="bank-row-label">Ngân hàng</div><div class="bank-row-val">${escapeHTML(config.bankName)}</div></div></div>
             <div class="bank-row">
-              <div>
-                <div class="bank-row-label">Ngân hàng</div>
-                <div class="bank-row-val">${escapeHTML(config.bankName)}</div>
-              </div>
-            </div>
-            <div class="bank-row">
-              <div>
-                <div class="bank-row-label">Số tài khoản</div>
-                <div class="bank-row-val">${escapeHTML(config.accountNo)}</div>
-              </div>
+              <div><div class="bank-row-label">Số tài khoản</div><div class="bank-row-val">${escapeHTML(config.accountNo)}</div></div>
               <button type="button" class="copy-btn" data-copy-text="${escapeHTML(config.accountNo)}">Sao chép</button>
             </div>
+            <div class="bank-row"><div><div class="bank-row-label">Chủ tài khoản</div><div class="bank-row-val">${escapeHTML(config.accountName)}</div></div></div>
             <div class="bank-row">
-              <div>
-                <div class="bank-row-label">Chủ tài khoản</div>
-                <div class="bank-row-val">${escapeHTML(config.accountName)}</div>
-              </div>
-            </div>
-            <div class="bank-row">
-              <div>
-                <div class="bank-row-label">Số tiền</div>
-                <div class="bank-row-val" style="color:var(--brand-primary);">${escapeHTML(formatVND(currentOrder.total_amount))}</div>
-              </div>
+              <div><div class="bank-row-label">Số tiền</div><div class="bank-row-val" style="color:var(--brand-primary);">${escapeHTML(formatVND(currentOrder.total_amount))}</div></div>
               <button type="button" class="copy-btn" data-copy-text="${escapeHTML(currentOrder.total_amount)}">Sao chép</button>
             </div>
             <div class="bank-row">
-              <div>
-                <div class="bank-row-label">Nội dung chuyển khoản</div>
-                <div class="bank-row-val" style="color:var(--brand-primary);">${escapeHTML(currentOrder.order_code)}</div>
-              </div>
+              <div><div class="bank-row-label">Nội dung chuyển khoản</div><div class="bank-row-val" style="color:var(--brand-primary);">${escapeHTML(currentOrder.order_code)}</div></div>
               <button type="button" class="copy-btn" data-copy-text="${escapeHTML(currentOrder.order_code)}">Sao chép</button>
             </div>
-
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
-              ${currentOrder.payment_status === 'customer_reported_paid'
-                ? '<div class="alert alert-success" style="width:100%;">Bạn đã báo chuyển khoản (trạng thái mô phỏng: <strong>customer_reported_paid</strong>). Admin sẽ kiểm tra và xác nhận thủ công.</div>'
-                : '<button type="button" class="btn btn-accent" data-mark-paid>Tôi đã chuyển khoản</button>'}
+              ${reportAction}
               <a href="${escapeHTML(zaloHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-zalo">Gửi bill qua Zalo</a>
             </div>
           </div>
@@ -217,11 +213,36 @@
       return;
     }
 
-    if (event.target.closest('[data-mark-paid]')) {
-      const updated = updateOrderPaymentStatus(order.order_code, 'customer_reported_paid');
-      if (updated) {
-        renderOrder(updated);
-        showToast('Đã cập nhật trạng thái: Đã báo chuyển khoản', 'success');
+    const markBtn = event.target.closest('[data-mark-paid]');
+    if (markBtn) {
+      markBtn.disabled = true;
+      if (isFromDb) {
+        try {
+          const res = await fetch(url('api/order-report-paid.php'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_code: order.order_code }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.ok && json.order) {
+            order = json.order;
+            renderOrder(order);
+            showToast('Đã báo chuyển khoản thành công!', 'success');
+            return;
+          }
+          showToast(json.error || 'Không thể cập nhật trạng thái.', 'error');
+        } catch (_err) {
+          showToast('Lỗi kết nối máy chủ.', 'error');
+        } finally {
+          markBtn.disabled = false;
+        }
+      } else {
+        const updated = updateOrderPaymentStatus(order.order_code, 'customer_reported_paid');
+        if (updated) {
+          order = updated;
+          renderOrder(order);
+          showToast('Đã cập nhật trạng thái: Đã báo chuyển khoản', 'success');
+        }
       }
     }
   });

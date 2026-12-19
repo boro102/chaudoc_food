@@ -1,5 +1,6 @@
 /* ==========================================================================
-   checkout.js — Guest Checkout, validate SĐT VN, COD / VietQR, lưu đơn mẫu
+   checkout.js — Guest Checkout: gọi API MySQL `api/orders.php`
+   (fallback lưu localStorage nếu DB chưa được import ở môi trường preview)
    ========================================================================== */
 (() => {
   const root = document.querySelector('[data-checkout-page]');
@@ -15,6 +16,8 @@
   const emptyEl = root.querySelector('[data-checkout-empty]');
   const gridEl = root.querySelector('[data-checkout-grid]');
   const paymentLabels = Array.from(root.querySelectorAll('.payment-option'));
+
+  let isSubmitting = false;
 
   function renderSummary() {
     const items = getCart();
@@ -68,13 +71,12 @@
             : `Mua thêm ${escapeHTML(formatVND(totals.remainingForFreeShip))} để được miễn phí vận chuyển (từ ${escapeHTML(formatVND(config.freeShippingThreshold))}).`}
         </p>
         <div style="margin-top:16px;">
-          <button type="submit" form="checkout-form" class="btn btn-primary btn-block">Xác nhận đặt hàng</button>
+          <button type="submit" form="checkout-form" class="btn btn-primary btn-block" data-submit-order>Xác nhận đặt hàng</button>
         </div>
-        <p class="form-hint" style="text-align:center;margin-top:8px;">Không cần đăng nhập • Đặt hàng mô phỏng (localStorage)</p>`;
+        <p class="form-hint" style="text-align:center;margin-top:8px;">Không cần đăng nhập • Giá &amp; tồn kho được kiểm tra trên máy chủ</p>`;
     }
   }
 
-  // Highlight selected payment method card
   paymentLabels.forEach((label) => {
     const radio = label.querySelector('input[type="radio"]');
     if (!radio) return;
@@ -100,8 +102,10 @@
   }
 
   if (form) {
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (isSubmitting) return;
+
       const items = getCart();
       if (items.length === 0) {
         showToast('Giỏ hàng đang trống.', 'error');
@@ -116,7 +120,7 @@
       const ward = String(data.get('ward') || '').trim();
       const address = String(data.get('address_detail') || '').trim();
       const note = String(data.get('note') || '').trim();
-      const paymentMethod = String(data.get('payment_method') || 'cod');
+      const paymentMethod = String(data.get('payment_method') || 'cod') === 'vietqr' ? 'vietqr' : 'cod';
 
       let valid = true;
       const check = (field, cond, msg) => {
@@ -138,10 +142,14 @@
         return;
       }
 
-      const totals = getCartTotals(items);
-      const orderCode = generateOrderCode();
-      const order = {
-        order_code: orderCode,
+      const submitBtn = root.querySelector('[data-submit-order]');
+      isSubmitting = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang tạo đơn hàng...';
+      }
+
+      const payload = {
         customer_name: name,
         customer_phone: phone.replace(/[\s.-]/g, ''),
         province,
@@ -149,29 +157,69 @@
         ward,
         address_detail: address,
         note,
-        payment_method: paymentMethod === 'vietqr' ? 'vietqr' : 'cod',
-        payment_status: 'unpaid',
-        order_status: 'pending',
-        subtotal: totals.subtotal,
-        shipping_fee: totals.shippingFee,
-        total_amount: totals.total,
-        transfer_content: orderCode,
+        payment_method: paymentMethod,
         items: items.map((item) => ({
-          product_id: item.product_id,
-          product_name: item.product_name,
-          variant_id: item.variant_id,
-          variant_label: item.variant_label,
-          sku: item.sku,
-          unit_price: item.price,
-          quantity: item.quantity,
-          line_total: item.price * item.quantity,
+          variant_id: Number(item.variant_id),
+          quantity: Number(item.quantity),
         })),
-        created_at: new Date().toISOString(),
       };
 
-      saveOrder(order);
-      clearCart();
-      window.location.href = url('order-success.php?code=' + encodeURIComponent(orderCode));
+      try {
+        const res = await fetch(url('api/orders.php'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json().catch(() => ({}));
+
+        if (res.ok && json.ok && json.order_code) {
+          if (json.order) saveOrder(json.order);
+          clearCart();
+          window.location.href = url('order-success.php?code=' + encodeURIComponent(json.order_code));
+          return;
+        }
+
+        if (res.status === 503 && json.code === 'DB_UNAVAILABLE') {
+          // Fallback local demo mode if DB is not yet imported
+          const totals = getCartTotals(items);
+          const orderCode = generateOrderCode();
+          const fallbackOrder = {
+            order_code: orderCode,
+            ...payload,
+            payment_status: 'unpaid',
+            order_status: 'pending',
+            subtotal: totals.subtotal,
+            shipping_fee: totals.shippingFee,
+            total_amount: totals.total,
+            transfer_content: orderCode,
+            items: items.map((item) => ({
+              product_id: item.product_id,
+              product_name: item.product_name,
+              variant_id: item.variant_id,
+              variant_label: item.variant_label,
+              sku: item.sku,
+              unit_price: item.price,
+              quantity: item.quantity,
+              line_total: item.price * item.quantity,
+            })),
+            created_at: new Date().toISOString(),
+          };
+          saveOrder(fallbackOrder);
+          clearCart();
+          window.location.href = url('order-success.php?code=' + encodeURIComponent(orderCode));
+          return;
+        }
+
+        showToast(json.error || 'Không thể đặt hàng. Vui lòng thử lại.', 'error');
+      } catch (_err) {
+        showToast('Lỗi kết nối máy chủ. Vui lòng thử lại.', 'error');
+      } finally {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Xác nhận đặt hàng';
+        }
+      }
     });
   }
 

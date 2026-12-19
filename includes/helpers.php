@@ -1,6 +1,26 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/repository.php';
+
+/**
+ * Kiểm tra kết nối MySQL có sẵn sàng chưa (cache trong 1 request).
+ */
+function is_db_available(): bool
+{
+    static $available = null;
+    if ($available !== null) {
+        return $available;
+    }
+    try {
+        db()->query('SELECT 1 FROM categories LIMIT 1');
+        $available = true;
+    } catch (Throwable $e) {
+        $available = false;
+    }
+    return $available;
+}
+
 /**
  * Escape HTML an toàn chống XSS.
  */
@@ -18,9 +38,7 @@ function format_price(int|float|null $amount): string
 }
 
 /**
- * Tính base path linh hoạt để chạy đúng cả khi đặt ở:
- * - php -S localhost:8000 (doc root = project root -> '')
- * - XAMPP http://localhost/chaudoc_food/ (-> '/chaudoc_food')
+ * Tính base path linh hoạt cho XAMPP (/chaudoc_food) hoặc php -S localhost:8000 ('').
  */
 function base_path(): string
 {
@@ -31,6 +49,12 @@ function base_path(): string
 
     $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
     $dir = rtrim(dirname($scriptName), '/');
+    if (str_ends_with($dir, '/admin')) {
+        $dir = substr($dir, 0, -6);
+    } elseif (str_ends_with($dir, '/api')) {
+        $dir = substr($dir, 0, -4);
+    }
+    $dir = rtrim($dir, '/');
     $base = ($dir === '' || $dir === '.') ? '' : $dir;
     return $base;
 }
@@ -48,28 +72,25 @@ function url(string $path = ''): string
     return ($base === '' ? '' : $base) . '/' . $clean;
 }
 
-/**
- * Tạo URL cho asset tĩnh (CSS/JS/Uploads).
- */
 function asset_url(string $path): string
 {
     return url(ltrim($path, '/'));
 }
 
 /**
- * Lấy mảng config cửa hàng.
+ * Lấy mảng config cửa hàng (ưu tiên `store_settings` trong MySQL).
  */
 function app_config(): array
 {
     static $config = null;
     if ($config === null) {
-        $config = require __DIR__ . '/../config/app.php';
+        $config = is_db_available() ? db_store_settings() : require __DIR__ . '/../config/app.php';
     }
     return $config;
 }
 
 /**
- * Tải mock data tập trung (sau này thay bằng truy vấn PDO MySQL).
+ * Fallback mock data nếu chưa import schema_and_seed.sql vào MySQL.
  */
 function mock_data(): array
 {
@@ -81,21 +102,29 @@ function mock_data(): array
 }
 
 /**
- * Lấy danh sách danh mục đang hoạt động, đã sắp xếp theo sort_order.
+ * Lấy danh sách danh mục đang hoạt động (ưu tiên MySQL).
  */
 function get_categories(): array
 {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+
+    if (is_db_available()) {
+        $cache = db_get_categories(true);
+        return $cache;
+    }
+
     $categories = array_filter(
         mock_data()['categories'],
         static fn(array $c): bool => (int) $c['is_active'] === 1
     );
     usort($categories, static fn(array $a, array $b): int => (int) $a['sort_order'] <=> (int) $b['sort_order']);
-    return array_values($categories);
+    $cache = array_values($categories);
+    return $cache;
 }
 
-/**
- * Tìm danh mục theo slug hoặc id.
- */
 function find_category_by_id(int $id): ?array
 {
     foreach (get_categories() as $category) {
@@ -117,7 +146,7 @@ function find_category_by_slug(string $slug): ?array
 }
 
 /**
- * Gắn thêm category, images, variants, min_price, max_price, primary_image cho từng sản phẩm.
+ * Hydrate mock product (chỉ dùng khi DB chưa sẵn sàng).
  */
 function hydrate_product(array $product): array
 {
@@ -156,7 +185,7 @@ function hydrate_product(array $product): array
     $product['variants'] = $variants;
     $product['min_price'] = (int) $minPrice;
     $product['max_price'] = (int) $maxPrice;
-    $product['has_discount'] = !empty($comparePrices) && $comparePrices[0] > $minPrice;
+    $product['has_discount'] = !empty($comparePrices) && min($comparePrices) > $minPrice;
     $product['compare_at_min'] = $product['has_discount'] ? (int) min($comparePrices) : null;
     $product['total_stock'] = $totalStock;
     $product['variant_summary'] = implode(' / ', array_column($variants, 'label'));
@@ -165,23 +194,35 @@ function hydrate_product(array $product): array
 }
 
 /**
- * Lấy tất cả sản phẩm đang hoạt động.
+ * Lấy tất cả sản phẩm đang hoạt động (ưu tiên MySQL).
  */
 function get_products(): array
 {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+
+    if (is_db_available()) {
+        $cache = db_get_products();
+        return $cache;
+    }
+
     $products = array_filter(
         mock_data()['products'],
         static fn(array $p): bool => (int) $p['is_active'] === 1
     );
     usort($products, static fn(array $a, array $b): int => (int) $a['sort_order'] <=> (int) $b['sort_order']);
-    return array_values(array_map('hydrate_product', $products));
+    $cache = array_values(array_map('hydrate_product', $products));
+    return $cache;
 }
 
-/**
- * Tìm sản phẩm theo slug.
- */
 function find_product_by_slug(string $slug): ?array
 {
+    if (is_db_available()) {
+        return db_find_product_by_slug($slug);
+    }
+
     foreach (get_products() as $product) {
         if ($product['slug'] === $slug) {
             return $product;
@@ -190,9 +231,6 @@ function find_product_by_slug(string $slug): ?array
     return null;
 }
 
-/**
- * Đếm số sản phẩm theo từng danh mục.
- */
 function count_products_by_category(int $categoryId): int
 {
     $count = 0;
@@ -204,9 +242,6 @@ function count_products_by_category(int $categoryId): int
     return $count;
 }
 
-/**
- * Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không phân biệt dấu.
- */
 function normalize_search_text(string $text): string
 {
     $text = mb_strtolower(trim($text), 'UTF-8');
@@ -228,9 +263,6 @@ function normalize_search_text(string $text): string
     return strtr($text, $map);
 }
 
-/**
- * Lọc và sắp xếp sản phẩm theo category slug, keyword, sort.
- */
 function query_products(?string $categorySlug = null, ?string $keyword = null, string $sort = 'featured'): array
 {
     $items = get_products();
@@ -267,9 +299,6 @@ function query_products(?string $categorySlug = null, ?string $keyword = null, s
     return $items;
 }
 
-/**
- * Tính phí ship theo tạm tính.
- */
 function calculate_shipping_fee(int $subtotal): int
 {
     $config = app_config();
@@ -279,9 +308,6 @@ function calculate_shipping_fee(int $subtotal): int
     return (int) $config['shipping_fee_default'];
 }
 
-/**
- * Link Zalo kèm sẵn tin nhắn.
- */
 function zalo_link(string $message = ''): string
 {
     $phone = app_config()['zalo_phone'];
