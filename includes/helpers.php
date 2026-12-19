@@ -101,6 +101,43 @@ function hero_image_url(): string
 }
 
 /**
+ * Danh sách ảnh slide banner đang hiển thị (quản lý tại Admin > Banner).
+ * Trả về mảng rỗng nếu chưa có slide, bảng chưa được tạo hoặc DB chưa sẵn sàng;
+ * khi đó trang chủ tự dùng ảnh hero đơn hero_image_url().
+ */
+function get_hero_slides(): array
+{
+    if (!is_db_available()) {
+        return [];
+    }
+    try {
+        $rows = db()->query(
+            'SELECT id, image_url, alt_text FROM hero_slides
+             WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'
+        )->fetchAll();
+    } catch (Throwable $e) {
+        return [];
+    }
+    $slides = [];
+    foreach ($rows as $row) {
+        $path = trim((string) ($row['image_url'] ?? ''));
+        if (!preg_match('#^/uploads/hero/[A-Za-z0-9._-]+$#', $path)) {
+            continue;
+        }
+        if (!is_file(dirname(__DIR__) . $path)) {
+            continue;
+        }
+        $slides[] = [
+            'id' => (int) $row['id'],
+            'image_url' => $path,
+            'url' => asset_url(ltrim($path, '/')),
+            'alt_text' => trim((string) ($row['alt_text'] ?? '')) ?: 'Đặc sản Châu Đốc — An Giang',
+        ];
+    }
+    return $slides;
+}
+
+/**
  * Lấy mảng config cửa hàng (ưu tiên `store_settings` trong MySQL).
  */
 function app_config(): array

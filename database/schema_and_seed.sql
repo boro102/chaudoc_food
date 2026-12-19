@@ -27,6 +27,7 @@ DROP TABLE IF EXISTS `products`;
 DROP TABLE IF EXISTS `categories`;
 DROP TABLE IF EXISTS `admins`;
 DROP TABLE IF EXISTS `store_settings`;
+DROP TABLE IF EXISTS `hero_slides`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -57,6 +58,23 @@ CREATE TABLE `store_settings` (
     `description` VARCHAR(255) DEFAULT NULL,
     `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`setting_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 2.1 Bảng ảnh slide banner hero trang chủ (hero_slides)
+-- Quản lý tại Admin > Banner. Chưa có slide đang hiển thị thì trang chủ
+-- dùng ảnh hero đơn trong store_settings.hero_image.
+-- ----------------------------------------------------------------------------
+CREATE TABLE `hero_slides` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `image_url` VARCHAR(255) NOT NULL,
+    `alt_text` VARCHAR(255) DEFAULT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_hero_slides_active_sort` (`is_active`, `sort_order`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------

@@ -6,6 +6,8 @@ require_once __DIR__ . '/includes/helpers.php';
 $pageTitle = 'Trang chủ';
 $activeNav = 'home';
 
+$heroSlides = get_hero_slides();
+$extraScripts = ['assets/js/hero-slider.js'];
 $categories = get_categories();
 $allProducts = get_products();
 $bestsellers = array_values(array_filter($allProducts, static fn(array $p): bool => (int) $p['is_bestseller'] === 1 || (int) $p['is_featured'] === 1));
@@ -16,9 +18,36 @@ require __DIR__ . '/includes/header.php';
 <section class="hero-section">
   <div class="container">
     <div class="hero-frame">
-      <img src="<?= e(hero_image_url()) ?>"
-           alt="Đặc Sản Châu Đốc An Giang — Mắm cá linh, khô cá lóc đồng, đường thốt nốt chính gốc"
-           width="1200" height="520" fetchpriority="high">
+      <?php if (count($heroSlides) >= 2): ?>
+        <div class="hero-slider" data-hero-slider tabindex="0" role="region" aria-roledescription="carousel" aria-label="Banner đặc sản Châu Đốc">
+          <div class="hero-track" data-hero-track>
+            <?php foreach ($heroSlides as $i => $slide): ?>
+              <figure class="hero-slide" data-hero-slide aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>">
+                <img src="<?= e($slide['url']) ?>"
+                     alt="<?= e($slide['alt_text']) ?>"
+                     width="1200" height="520"
+                     <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+              </figure>
+            <?php endforeach; ?>
+          </div>
+          <button type="button" class="hero-nav hero-nav-prev" data-hero-prev aria-label="Ảnh banner trước">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="hero-nav hero-nav-next" data-hero-next aria-label="Ảnh banner tiếp theo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+          <div class="hero-dots">
+            <?php foreach ($heroSlides as $i => $slide): ?>
+              <button type="button" class="hero-dot<?= $i === 0 ? ' is-active' : '' ?>" data-hero-dot
+                      aria-label="Xem ảnh banner <?= e($i + 1) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>></button>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      <?php else: ?>
+        <img src="<?= e($heroSlides[0]['url'] ?? hero_image_url()) ?>"
+             alt="<?= e($heroSlides[0]['alt_text'] ?? 'Đặc Sản Châu Đốc An Giang — Mắm cá linh, khô cá lóc đồng, đường thốt nốt chính gốc') ?>"
+             width="1200" height="520" fetchpriority="high">
+      <?php endif; ?>
     </div>
     <div class="hero-cta-row">
       <a href="<?= e(url('products.php')) ?>" class="btn btn-primary">Mua sắm ngay</a>

@@ -39,6 +39,7 @@ $flash = pull_flash();
           <a href="<?= e(app_url('admin/orders.php')) ?>" class="<?= $adminActive === 'orders' ? 'is-active' : '' ?>">Đơn hàng</a>
           <a href="<?= e(app_url('admin/categories.php')) ?>" class="<?= $adminActive === 'categories' ? 'is-active' : '' ?>">Danh mục</a>
           <a href="<?= e(app_url('admin/products.php')) ?>" class="<?= $adminActive === 'products' ? 'is-active' : '' ?>">Sản phẩm</a>
+          <a href="<?= e(app_url('admin/hero-slides.php')) ?>" class="<?= $adminActive === 'hero-slides' ? 'is-active' : '' ?>">Banner</a>
           <a href="<?= e(app_url('admin/settings.php')) ?>" class="<?= $adminActive === 'settings' ? 'is-active' : '' ?>">Cài đặt</a>
           <a href="<?= e(app_url('index.php')) ?>" target="_blank" rel="noopener noreferrer">Xem shop ↗</a>
           <form action="<?= e(app_url('admin/logout.php')) ?>" method="post" class="inline-form">

@@ -196,6 +196,8 @@ require __DIR__ . '/includes/header.php';
     <p class="section-subtitle" style="margin-top:8px;">
       <?= hero_image_path() !== '' ? 'Đang dùng ảnh đã tải lên trong admin.' : 'Đang dùng ảnh mặc định đi kèm source.' ?>
       Chọn ảnh mới để thay thế, hoặc để trống để giữ nguyên.
+      Nếu bạn đã thêm ảnh slide tại <a href="<?= e(app_url('admin/hero-slides.php')) ?>">Admin &gt; Banner</a>
+      thì trang chủ ưu tiên hiển thị slider; ảnh đơn ở đây chỉ dùng khi không có slide nào đang hiển thị.
     </p>
     <div class="form-group" style="margin-top:14px;">
       <label class="form-label" for="hero_image">Tải ảnh hero mới (JPG, PNG hoặc WebP, tối đa 3MB)</label>
