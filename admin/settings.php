@@ -22,6 +22,8 @@ $fields = [
     'vietqr_bank_bin'         => ['label' => 'Mã BIN ngân hàng (vd: 970436)', 'type' => 'text', 'required' => false],
     'vietqr_account_no'       => ['label' => 'Số tài khoản nhận chuyển khoản', 'type' => 'text', 'required' => true],
     'vietqr_account_name'     => ['label' => 'Chủ tài khoản (không dấu)', 'type' => 'text', 'required' => true],
+    'about_content'           => ['label' => 'Nội dung trang Giới thiệu', 'type' => 'textarea', 'required' => false],
+    'policy_content'          => ['label' => 'Nội dung trang Chính sách giao hàng & đổi trả', 'type' => 'textarea', 'required' => false],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -85,7 +87,7 @@ require __DIR__ . '/includes/header.php';
 <div class="admin-page-header">
   <div>
     <h1 class="admin-page-title">Cài đặt cửa hàng</h1>
-    <p class="section-subtitle">Cập nhật thông tin liên hệ, phí giao hàng và tài khoản nhận chuyển khoản VietQR.</p>
+    <p class="section-subtitle">Cập nhật thông tin liên hệ, phí giao hàng, tài khoản VietQR và nội dung trang Giới thiệu / Chính sách.</p>
   </div>
 </div>
 
@@ -165,6 +167,24 @@ require __DIR__ . '/includes/header.php';
         <label class="form-label" for="vietqr_account_name"><?= e($fields['vietqr_account_name']['label']) ?> <span class="req">*</span></label>
         <input id="vietqr_account_name" name="vietqr_account_name" type="text" class="form-control" value="<?= e($settings['vietqr_account_name'] ?? '') ?>" required>
       </div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="panel-title">Nội dung trang tĩnh</h2>
+    <p class="form-hint" style="margin-bottom:14px;">
+      Để trống sẽ dùng nội dung mặc định sẵn trong code. Định dạng: dòng trống ngăn cách đoạn,
+      dòng bắt đầu bằng <code>## </code> là tiêu đề mục, <code>- </code> là gạch đầu dòng, <code>**chữ**</code> là in đậm.
+      Có thể chèn <code>{{store_name}}</code>, <code>{{hotline}}</code>, <code>{{shipping_fee}}</code>,
+      <code>{{free_shipping_threshold}}</code> để tự khớp cấu hình ở trên.
+    </p>
+    <div class="form-group">
+      <label class="form-label" for="about_content"><?= e($fields['about_content']['label']) ?></label>
+      <textarea id="about_content" name="about_content" rows="12" class="form-control" placeholder="Để trống dùng nội dung mặc định. Ví dụ:&#10;&#10;Câu chuyện của chúng tôi bắt đầu từ...&#10;&#10;## Cam kết của chúng tôi&#10;- Nguồn gốc rõ ràng&#10;- Đóng gói cẩn thận"><?= e($settings['about_content'] ?? '') ?></textarea>
+    </div>
+    <div class="form-group" style="margin-top:14px;">
+      <label class="form-label" for="policy_content"><?= e($fields['policy_content']['label']) ?></label>
+      <textarea id="policy_content" name="policy_content" rows="16" class="form-control" placeholder="Để trống dùng nội dung mặc định. Ví dụ:&#10;&#10;## 1. Phí vận chuyển&#10;- Phí giao hàng mặc định: **{{shipping_fee}}** / đơn.&#10;- Miễn phí vận chuyển cho đơn từ **{{free_shipping_threshold}}** trở lên."><?= e($settings['policy_content'] ?? '') ?></textarea>
     </div>
   </div>
 

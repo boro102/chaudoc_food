@@ -21,4 +21,8 @@ return [
     'vietqr_bank_bin'         => '970436',
     'vietqr_account_no'       => '0123456789',
     'vietqr_account_name'     => 'DAC SAN CHAU DOC',
+    // Nội dung trang Giới thiệu / Chính sách (Admin > Cài đặt).
+    // Để trống = dùng nội dung mặc định trong about.php / policy.php.
+    'about_content'           => '',
+    'policy_content'          => '',
 ];

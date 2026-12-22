@@ -243,7 +243,9 @@ INSERT INTO `store_settings` (`setting_key`, `setting_value`, `description`) VAL
 ('vietqr_bank_name', 'Vietcombank', 'Ngân hàng nhận chuyển khoản VietQR'),
 ('vietqr_bank_bin', '970436', 'Mã BIN ngân hàng (Vietcombank)'),
 ('vietqr_account_no', '0123456789', 'Số tài khoản nhận chuyển khoản (mẫu)'),
-('vietqr_account_name', 'DAC SAN CHAU DOC', 'Tên chủ tài khoản không dấu');
+('vietqr_account_name', 'DAC SAN CHAU DOC', 'Tên chủ tài khoản không dấu'),
+('about_content', '', 'Nội dung trang Giới thiệu (trống = mặc định)'),
+('policy_content', '', 'Nội dung trang Chính sách (trống = mặc định)');
 
 -- 4 danh mục nổi bật
 INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `image_url`, `sort_order`, `is_active`) VALUES

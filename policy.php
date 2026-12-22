@@ -21,6 +21,9 @@ require __DIR__ . '/includes/header.php';
     <div class="panel prose">
       <h1 class="section-title">Chính sách giao hàng &amp; đổi trả thực phẩm</h1>
 
+      <?php if (trim((string) ($cfg['policy_content'] ?? '')) !== ''): ?>
+        <?= render_static_content((string) $cfg['policy_content']) ?>
+      <?php else: ?>
       <h2>1. Phí vận chuyển</h2>
       <ul>
         <li>Phí giao hàng mặc định: <strong><?= e(format_price($cfg['shipping_fee_default'])) ?></strong> / đơn.</li>
@@ -40,6 +43,7 @@ require __DIR__ . '/includes/header.php';
         <li>Vui lòng chụp ảnh / quay video khi mở kiện hàng và liên hệ qua hotline <strong><?= e($cfg['hotline']) ?></strong> hoặc Zalo trong vòng <strong>24 giờ</strong> kể từ khi nhận hàng.</li>
         <li>Không áp dụng đổi trả với thực phẩm đã mở nắp/cắt túi chân không vì lý do cảm quan chủ quan.</li>
       </ul>
+      <?php endif; ?>
     </div>
   </section>
 </div>
