@@ -17,10 +17,13 @@ return [
     'hero_image'              => '',
     'shipping_fee_default'    => 30000,
     'free_shipping_threshold' => 500000,
-    'vietqr_bank_name'        => 'Vietcombank',
-    'vietqr_bank_bin'         => '970436',
-    'vietqr_account_no'       => '0123456789',
-    'vietqr_account_name'     => 'DAC SAN CHAU DOC',
+    // VietQR: cố ý để trống, chỉ nhập tài khoản thật trong Admin > Cài đặt.
+    // DB mất kết nối hoặc Admin xóa trắng thì hệ thống ở trạng thái
+    // "chưa cấu hình chuyển khoản", không hiện tài khoản mẫu.
+    'vietqr_bank_name'        => '',
+    'vietqr_bank_bin'         => '',
+    'vietqr_account_no'       => '',
+    'vietqr_account_name'     => '',
     // Nội dung trang Giới thiệu / Chính sách (Admin > Cài đặt).
     // Để trống = dùng nội dung mặc định trong about.php / policy.php.
     'about_content'           => '',

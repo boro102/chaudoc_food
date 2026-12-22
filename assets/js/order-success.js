@@ -21,7 +21,10 @@
     }
   }
 
-  if (!order) {
+  if (!order && root.dataset.dbAvailable !== '1') {
+    // Chỉ dùng đơn localStorage khi DB không sẵn sàng (đơn dự phòng lúc
+    // checkout). DB có sẵn mà không tìm thấy đơn thì không lấy bản local
+    // cũ/có thể bị chỉnh sửa để sinh QR thanh toán.
     const params = new URLSearchParams(window.location.search);
     order = getLastOrder(params.get('code') || '');
   }
@@ -36,16 +39,25 @@
     return;
   }
 
+  function normalizeAccountName(name) {
+    return String(name || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toUpperCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function vietQrImageUrl(currentOrder) {
     if (!config.bankBin || !config.accountNo) return '';
-    const params = new URLSearchParams({
-      amount: String(Math.round(Number(currentOrder.total_amount) || 0)),
-      addInfo: String(currentOrder.order_code || ''),
-      accountName: config.accountName || '',
-    });
+    const amount = String(Math.round(Number(currentOrder.total_amount) || 0));
     return 'https://img.vietqr.io/image/'
       + encodeURIComponent(config.bankBin) + '-' + encodeURIComponent(config.accountNo)
-      + '-compact2.png?' + params.toString();
+      + '-compact2.png?amount=' + encodeURIComponent(amount)
+      + '&addInfo=' + encodeURIComponent(String(currentOrder.order_code || ''))
+      + '&accountName=' + encodeURIComponent(normalizeAccountName(config.accountName));
   }
 
   function renderQRPlaceholderSvg(code) {
@@ -116,11 +128,14 @@
           <h2 class="panel-title" style="margin:0;">Thanh toán chuyển khoản VietQR</h2>
           ${paymentBadgeHTML(currentOrder.payment_status)}
         </div>
+        ${vietQrImageUrl(currentOrder) ? `
         <div class="vietqr-card">
           <div class="qr-preview-box">
-            ${vietQrImageUrl(currentOrder)
-              ? `<img src="${escapeHTML(vietQrImageUrl(currentOrder))}" alt="Mã VietQR thanh toán đơn ${escapeHTML(currentOrder.order_code)}" width="220" height="220" style="max-width:100%;height:auto;">`
-              : renderQRPlaceholderSvg(currentOrder.order_code)}
+            <img data-vietqr-img src="${escapeHTML(vietQrImageUrl(currentOrder))}" alt="Mã VietQR thanh toán đơn ${escapeHTML(currentOrder.order_code)}" width="220" height="220" style="max-width:100%;height:auto;">
+            <div data-vietqr-fallback hidden>
+              ${renderQRPlaceholderSvg(currentOrder.order_code)}
+              <div style="font-size:0.82rem;color:var(--text-muted);margin-top:8px;">Không tải được mã QR. Vui lòng chuyển khoản thủ công theo thông tin bên cạnh.</div>
+            </div>
             <div style="font-size:0.78rem;color:var(--text-muted);">Nội dung: ${escapeHTML(currentOrder.order_code)}</div>
           </div>
           <div>
@@ -129,7 +144,12 @@
               <div><div class="bank-row-label">Số tài khoản</div><div class="bank-row-val">${escapeHTML(config.accountNo)}</div></div>
               <button type="button" class="copy-btn" data-copy-text="${escapeHTML(config.accountNo)}">Sao chép</button>
             </div>
-            <div class="bank-row"><div><div class="bank-row-label">Chủ tài khoản</div><div class="bank-row-val">${escapeHTML(config.accountName)}</div></div></div>
+            <div class="bank-row"><div><div class="bank-row-label">Chủ tài khoản</div><div class="bank-row-val">${escapeHTML(normalizeAccountName(config.accountName))}</div></div></div>` : `
+        <div class="alert alert-warning" style="margin-bottom:14px;">
+          Cửa hàng chưa cấu hình tài khoản chuyển khoản VietQR. Vui lòng liên hệ ${escapeHTML(config.storeName)} qua hotline <strong>${escapeHTML(config.hotline)}</strong> hoặc Zalo để được hướng dẫn thanh toán cho đơn này.
+        </div>
+        <div>
+          <div>`}
             <div class="bank-row">
               <div><div class="bank-row-label">Số tiền</div><div class="bank-row-val" style="color:var(--brand-primary);">${escapeHTML(formatVND(currentOrder.total_amount))}</div></div>
               <button type="button" class="copy-btn" data-copy-text="${escapeHTML(currentOrder.total_amount)}">Sao chép</button>
@@ -207,6 +227,16 @@
         <a href="${escapeHTML(url('products.php'))}" class="btn btn-outline">Tiếp tục mua sắm</a>
       </div>`;
   }
+
+  // Ảnh QR lỗi tải (mạng chậm/bị chặn): hiện dự phòng, thông tin chuyển
+  // khoản thủ công bên cạnh vẫn đầy đủ để khách tự nhập.
+  root.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!img || !img.matches || !img.matches('[data-vietqr-img]')) return;
+    img.hidden = true;
+    const fallback = root.querySelector('[data-vietqr-fallback]');
+    if (fallback) fallback.hidden = false;
+  }, true);
 
   root.addEventListener('click', async (event) => {
     const copyBtn = event.target.closest('[data-copy-text]');

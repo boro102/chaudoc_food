@@ -18,10 +18,10 @@ $fields = [
     'announcement_text'       => ['label' => 'Thanh thông báo đầu trang', 'type' => 'text', 'required' => false],
     'shipping_fee_default'    => ['label' => 'Phí giao hàng mặc định (VNĐ)', 'type' => 'number', 'required' => true],
     'free_shipping_threshold' => ['label' => 'Ngưỡng miễn phí vận chuyển (VNĐ)', 'type' => 'number', 'required' => true],
-    'vietqr_bank_name'        => ['label' => 'Ngân hàng nhận VietQR', 'type' => 'text', 'required' => true],
+    'vietqr_bank_name'        => ['label' => 'Ngân hàng nhận VietQR', 'type' => 'text', 'required' => false],
     'vietqr_bank_bin'         => ['label' => 'Mã BIN ngân hàng (vd: 970436)', 'type' => 'text', 'required' => false],
-    'vietqr_account_no'       => ['label' => 'Số tài khoản nhận chuyển khoản', 'type' => 'text', 'required' => true],
-    'vietqr_account_name'     => ['label' => 'Chủ tài khoản (không dấu)', 'type' => 'text', 'required' => true],
+    'vietqr_account_no'       => ['label' => 'Số tài khoản nhận chuyển khoản', 'type' => 'text', 'required' => false],
+    'vietqr_account_name'     => ['label' => 'Chủ tài khoản (không dấu)', 'type' => 'text', 'required' => false],
     'about_content'           => ['label' => 'Nội dung trang Giới thiệu', 'type' => 'textarea', 'required' => false],
     'policy_content'          => ['label' => 'Nội dung trang Chính sách giao hàng & đổi trả', 'type' => 'textarea', 'required' => false],
 ];
@@ -150,22 +150,23 @@ require __DIR__ . '/includes/header.php';
 
   <div>
     <h2 class="panel-title">Tài khoản nhận chuyển khoản VietQR</h2>
+    <p class="form-hint" style="margin-bottom:14px;">Chỉ nhập tài khoản thật của cửa hàng. Để trống BIN/số tài khoản thì trang đặt hàng thành công sẽ báo chưa cấu hình chuyển khoản và không hiển thị mã QR.</p>
     <div class="form-grid form-grid-2">
       <div class="form-group">
-        <label class="form-label" for="vietqr_bank_name"><?= e($fields['vietqr_bank_name']['label']) ?> <span class="req">*</span></label>
-        <input id="vietqr_bank_name" name="vietqr_bank_name" type="text" class="form-control" value="<?= e($settings['vietqr_bank_name'] ?? '') ?>" required>
+        <label class="form-label" for="vietqr_bank_name"><?= e($fields['vietqr_bank_name']['label']) ?></label>
+        <input id="vietqr_bank_name" name="vietqr_bank_name" type="text" class="form-control" value="<?= e($settings['vietqr_bank_name'] ?? '') ?>">
       </div>
       <div class="form-group">
         <label class="form-label" for="vietqr_bank_bin"><?= e($fields['vietqr_bank_bin']['label']) ?></label>
         <input id="vietqr_bank_bin" name="vietqr_bank_bin" type="text" class="form-control" value="<?= e($settings['vietqr_bank_bin'] ?? '') ?>" placeholder="970436">
       </div>
       <div class="form-group">
-        <label class="form-label" for="vietqr_account_no"><?= e($fields['vietqr_account_no']['label']) ?> <span class="req">*</span></label>
-        <input id="vietqr_account_no" name="vietqr_account_no" type="text" class="form-control" value="<?= e($settings['vietqr_account_no'] ?? '') ?>" required>
+        <label class="form-label" for="vietqr_account_no"><?= e($fields['vietqr_account_no']['label']) ?></label>
+        <input id="vietqr_account_no" name="vietqr_account_no" type="text" class="form-control" value="<?= e($settings['vietqr_account_no'] ?? '') ?>">
       </div>
       <div class="form-group">
-        <label class="form-label" for="vietqr_account_name"><?= e($fields['vietqr_account_name']['label']) ?> <span class="req">*</span></label>
-        <input id="vietqr_account_name" name="vietqr_account_name" type="text" class="form-control" value="<?= e($settings['vietqr_account_name'] ?? '') ?>" required>
+        <label class="form-label" for="vietqr_account_name"><?= e($fields['vietqr_account_name']['label']) ?></label>
+        <input id="vietqr_account_name" name="vietqr_account_name" type="text" class="form-control" value="<?= e($settings['vietqr_account_name'] ?? '') ?>">
       </div>
     </div>
   </div>

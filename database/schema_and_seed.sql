@@ -240,10 +240,10 @@ INSERT INTO `store_settings` (`setting_key`, `setting_value`, `description`) VAL
 ('hero_image', '', 'Ảnh hero trang chủ tải lên trong admin (để trống dùng ảnh mặc định)'),
 ('shipping_fee_default', '30000', 'Phí giao hàng mặc định (VNĐ)'),
 ('free_shipping_threshold', '500000', 'Mức tối thiểu để miễn phí vận chuyển (VNĐ)'),
-('vietqr_bank_name', 'Vietcombank', 'Ngân hàng nhận chuyển khoản VietQR'),
-('vietqr_bank_bin', '970436', 'Mã BIN ngân hàng (Vietcombank)'),
-('vietqr_account_no', '0123456789', 'Số tài khoản nhận chuyển khoản (mẫu)'),
-('vietqr_account_name', 'DAC SAN CHAU DOC', 'Tên chủ tài khoản không dấu'),
+('vietqr_bank_name', '', 'Ngân hàng nhận chuyển khoản VietQR (nhập tài khoản thật trong Admin)'),
+('vietqr_bank_bin', '', 'Mã BIN ngân hàng (vd: 970436)'),
+('vietqr_account_no', '', 'Số tài khoản nhận chuyển khoản (nhập tài khoản thật trong Admin)'),
+('vietqr_account_name', '', 'Tên chủ tài khoản không dấu'),
 ('about_content', '', 'Nội dung trang Giới thiệu (trống = mặc định)'),
 ('policy_content', '', 'Nội dung trang Chính sách (trống = mặc định)');
 

@@ -23,9 +23,10 @@ function db_store_settings(): array
                 $defaults[$k] = (string) $v;
             }
         }
-        if (!empty($defaults['hotline'])) {
-            $defaults['hotline_tel'] = preg_replace('/\D+/', '', $defaults['hotline']) ?: $defaults['hotline_tel'];
-        }
+        // Giá trị rỗng trong DB là chủ ý của Admin (vd: xóa trắng tài khoản
+        // ngân hàng) nên phải ghi đè mặc định, không rơi ngược về giá trị mẫu.
+        // hotline_tel cũng suy ra từ hotline hiện tại, rỗng thì rỗng theo.
+        $defaults['hotline_tel'] = preg_replace('/\D+/', '', (string) ($defaults['hotline'] ?? '')) ?: '';
     } catch (Throwable $e) {
         // Fallback giữ giao diện cấu hình mặc định
     }
