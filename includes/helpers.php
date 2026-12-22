@@ -30,61 +30,6 @@ function e(string|int|float|null $value): string
 }
 
 /**
- * Hiển thị nội dung trang tĩnh (Giới thiệu / Chính sách) nhập từ Admin.
- * Định dạng đơn giản, an toàn (mọi HTML người nhập đều bị escape):
- *   - Dòng trống ngăn cách đoạn văn
- *   - Dòng bắt đầu bằng "## " là tiêu đề mục
- *   - Dòng bắt đầu bằng "- " là gạch đầu dòng
- *   - **chữ** là in đậm
- * Biến thay thế lấy từ app_config(): {{store_name}}, {{hotline}},
- * {{shipping_fee}}, {{free_shipping_threshold}}.
- */
-function render_static_content(string $text): string
-{
-    $cfg = app_config();
-    $text = strtr($text, [
-        '{{store_name}}'              => (string) $cfg['store_name'],
-        '{{hotline}}'                 => (string) $cfg['hotline'],
-        '{{shipping_fee}}'            => format_price($cfg['shipping_fee_default']),
-        '{{free_shipping_threshold}}' => format_price($cfg['free_shipping_threshold']),
-    ]);
-
-    $inline = static function (string $line): string {
-        $escaped = e($line);
-        return preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $escaped) ?? $escaped;
-    };
-
-    $html = [];
-    foreach (preg_split('/\R{2,}/u', trim($text)) ?: [] as $block) {
-        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', $block) ?: []), static fn(string $l): bool => $l !== ''));
-        if ($lines === []) {
-            continue;
-        }
-        if (str_starts_with($lines[0], '## ')) {
-            $html[] = '<h2>' . $inline(substr($lines[0], 3)) . '</h2>';
-            $lines = array_slice($lines, 1);
-            if ($lines === []) {
-                continue;
-            }
-        }
-        $isList = true;
-        foreach ($lines as $line) {
-            if (!str_starts_with($line, '- ')) {
-                $isList = false;
-                break;
-            }
-        }
-        if ($isList) {
-            $items = array_map(static fn(string $l): string => '<li>' . $inline(substr($l, 2)) . '</li>', $lines);
-            $html[] = '<ul>' . implode('', $items) . '</ul>';
-        } else {
-            $html[] = '<p>' . implode('<br>', array_map($inline, $lines)) . '</p>';
-        }
-    }
-    return implode("\n", $html);
-}
-
-/**
  * Định dạng tiền tệ chuẩn Việt Nam: 85.000đ
  */
 function format_price(int|float|null $amount): string

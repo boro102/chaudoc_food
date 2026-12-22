@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/rich_content.php';
 
 $cfg = app_config();
 $pageTitle = 'Giới thiệu';
@@ -21,7 +22,7 @@ require __DIR__ . '/includes/header.php';
     <div class="panel prose">
       <h1 class="section-title">Câu chuyện <?= e($cfg['store_name']) ?></h1>
       <?php if (trim((string) ($cfg['about_content'] ?? '')) !== ''): ?>
-        <?= render_static_content((string) $cfg['about_content']) ?>
+        <?= render_rich_content((string) $cfg['about_content'], $cfg) ?>
       <?php else: ?>
       <p>
         Nhắc đến Châu Đốc (An Giang) là nhắc đến thủ phủ của những hũ mắm cá linh, mắm cá sặc, mắm thái thơm nồng, những mẻ khô cá lóc đồng phơi nắng tự nhiên, đường thốt nốt ngọt dịu vùng Bảy Núi và tung lò mò béo thơm.

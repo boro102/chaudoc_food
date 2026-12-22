@@ -23,7 +23,8 @@ $flash = pull_flash();
   <link rel="stylesheet" href="<?= e(app_url('assets/css/tokens.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/base.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('admin/assets/admin.css')) ?>">
+  <?php $adminCss = __DIR__ . '/../assets/admin.css'; ?>
+  <link rel="stylesheet" href="<?= e(app_url('admin/assets/admin.css') . (is_file($adminCss) ? '?v=' . filemtime($adminCss) : '')) ?>">
 </head>
 <body class="admin-body">
   <header class="admin-topbar">

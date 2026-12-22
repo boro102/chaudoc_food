@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/rich_content.php';
 
 $cfg = app_config();
 $pageTitle = 'Chính sách giao hàng & đổi trả';
@@ -22,7 +23,7 @@ require __DIR__ . '/includes/header.php';
       <h1 class="section-title">Chính sách giao hàng &amp; đổi trả thực phẩm</h1>
 
       <?php if (trim((string) ($cfg['policy_content'] ?? '')) !== ''): ?>
-        <?= render_static_content((string) $cfg['policy_content']) ?>
+        <?= render_rich_content((string) $cfg['policy_content'], $cfg) ?>
       <?php else: ?>
       <h2>1. Phí vận chuyển</h2>
       <ul>

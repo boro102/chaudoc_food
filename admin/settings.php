@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/admin_auth.php';
 require_once __DIR__ . '/../includes/repository.php';
+require_once __DIR__ . '/../includes/rich_content.php';
 require_admin();
 
 $pdo = db();
@@ -45,6 +46,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $values[$key] = $raw;
         }
+    }
+
+    // Nội dung trang tĩnh: lọc XSS phía server trước khi lưu DB.
+    foreach (['about_content', 'policy_content'] as $richKey) {
+        $values[$richKey] = sanitize_rich_html($values[$richKey]);
     }
 
     if ($values['zalo_phone'] !== '') {
@@ -174,24 +180,43 @@ require __DIR__ . '/includes/header.php';
   <div>
     <h2 class="panel-title">Nội dung trang tĩnh</h2>
     <p class="form-hint" style="margin-bottom:14px;">
-      Để trống sẽ dùng nội dung mặc định sẵn trong code. Định dạng: dòng trống ngăn cách đoạn,
-      dòng bắt đầu bằng <code>## </code> là tiêu đề mục, <code>- </code> là gạch đầu dòng, <code>**chữ**</code> là in đậm.
-      Có thể chèn <code>{{store_name}}</code>, <code>{{hotline}}</code>, <code>{{shipping_fee}}</code>,
+      Soạn trực quan, chèn icon và hình ảnh bằng thanh công cụ. Để trống sẽ dùng nội dung mặc định sẵn trong code.
+      Chèn được biến <code>{{store_name}}</code>, <code>{{hotline}}</code>, <code>{{shipping_fee}}</code>,
       <code>{{free_shipping_threshold}}</code> để tự khớp cấu hình ở trên.
     </p>
-    <div class="form-group">
-      <label class="form-label" for="about_content"><?= e($fields['about_content']['label']) ?></label>
-      <textarea id="about_content" name="about_content" rows="12" class="form-control" placeholder="Để trống dùng nội dung mặc định. Ví dụ:&#10;&#10;Câu chuyện của chúng tôi bắt đầu từ...&#10;&#10;## Cam kết của chúng tôi&#10;- Nguồn gốc rõ ràng&#10;- Đóng gói cẩn thận"><?= e($settings['about_content'] ?? '') ?></textarea>
-    </div>
-    <div class="form-group" style="margin-top:14px;">
-      <label class="form-label" for="policy_content"><?= e($fields['policy_content']['label']) ?></label>
-      <textarea id="policy_content" name="policy_content" rows="16" class="form-control" placeholder="Để trống dùng nội dung mặc định. Ví dụ:&#10;&#10;## 1. Phí vận chuyển&#10;- Phí giao hàng mặc định: **{{shipping_fee}}** / đơn.&#10;- Miễn phí vận chuyển cho đơn từ **{{free_shipping_threshold}}** trở lên."><?= e($settings['policy_content'] ?? '') ?></textarea>
-    </div>
+    <?php foreach (['about_content', 'policy_content'] as $richKey): ?>
+      <div class="form-group" style="margin-top:14px;">
+        <label class="form-label"><?= e($fields[$richKey]['label']) ?></label>
+        <div class="rich-editor" data-rich-editor>
+          <div class="rich-tabs">
+            <button type="button" class="rich-tab is-active" data-rich-tab="visual">Trực quan</button>
+            <button type="button" class="rich-tab" data-rich-tab="source">Mã nguồn</button>
+            <button type="button" class="rich-tab" data-rich-tab="preview">Xem trước</button>
+          </div>
+          <div class="rich-toolbar" data-rich-toolbar></div>
+          <div class="rich-visual prose" data-rich-visual contenteditable="true" aria-label="<?= e($fields[$richKey]['label']) ?>"></div>
+          <textarea class="rich-code" data-rich-code hidden aria-label="Mã nguồn <?= e($fields[$richKey]['label']) ?>"></textarea>
+          <div class="rich-preview prose" data-rich-preview hidden></div>
+          <textarea name="<?= e($richKey) ?>" data-rich-source hidden><?= e(rich_content_to_editor_html((string) ($settings[$richKey] ?? ''))) ?></textarea>
+        </div>
+      </div>
+    <?php endforeach; ?>
   </div>
 
   <div>
     <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
   </div>
 </form>
+
+<script>
+window.PAGE_EDITOR = {
+  endpoint: <?= json_encode(app_url('admin/upload-page-image.php'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+  base: <?= json_encode(app_url(''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+  csrf: <?= json_encode(csrf_token(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+  icons: <?= json_encode(rich_icon_map(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>
+};
+</script>
+<?php $editorJs = __DIR__ . '/assets/page-editor.js'; ?>
+<script src="<?= e(app_url('admin/assets/page-editor.js') . (is_file($editorJs) ? '?v=' . filemtime($editorJs) : '')) ?>" defer></script>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

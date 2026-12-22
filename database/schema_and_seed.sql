@@ -54,7 +54,7 @@ CREATE TABLE `admins` (
 -- ----------------------------------------------------------------------------
 CREATE TABLE `store_settings` (
     `setting_key` VARCHAR(80) NOT NULL,
-    `setting_value` TEXT DEFAULT NULL,
+    `setting_value` MEDIUMTEXT DEFAULT NULL,
     `description` VARCHAR(255) DEFAULT NULL,
     `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`setting_key`)

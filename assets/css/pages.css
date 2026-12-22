@@ -645,3 +645,51 @@ body.has-sticky-action {
   font-weight: 700;
   margin-bottom: 6px;
 }
+
+/* Rich content (Giới thiệu / Chính sách soạn từ Admin) */
+.prose h3 { font-size: 1.05rem; color: var(--text-primary); margin-top: 6px; }
+.prose h4 { font-size: 0.98rem; color: var(--text-primary); margin-top: 4px; }
+.prose ol { list-style: decimal; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.prose blockquote { border-left: 4px solid var(--brand-gold); background: var(--brand-gold-soft); padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; }
+.prose hr { border: 0; border-top: 1px solid var(--border); width: 100%; }
+.prose a { color: var(--brand-primary); font-weight: 600; }
+.text-default { color: var(--text-primary); }
+.text-brand { color: #a63a2b; }
+.text-accent { color: #2f5d46; }
+.text-muted { color: var(--text-muted); }
+.text-gold { color: var(--brand-gold); }
+.bg-cream { background: var(--brand-gold-soft); padding: 0 4px; border-radius: 4px; }
+.bg-green-soft { background: var(--brand-accent-soft); padding: 0 4px; border-radius: 4px; }
+.bg-red-soft { background: var(--brand-primary-soft); padding: 0 4px; border-radius: 4px; }
+.rich-align-left { text-align: left; }
+.rich-align-center { text-align: center; }
+.rich-align-right { text-align: right; }
+.rich-align-justify { text-align: justify; }
+.callout-commit, .callout-info, .callout-warning {
+  border-radius: var(--radius-md); padding: 14px 16px; border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.callout-commit { background: var(--brand-accent-soft); border-color: #c4d8cc; }
+.callout-info { background: var(--brand-gold-soft); border-color: #ecd9ae; }
+.callout-warning { background: var(--danger-soft); border-color: #f3c6c0; }
+.rich-icon { width: 1.15em; height: 1.15em; vertical-align: -0.22em; color: var(--brand-primary); flex-shrink: 0; }
+.rich-icon.text-accent { color: #2f5d46; }
+.rich-icon.text-gold { color: var(--brand-gold); }
+.rich-icon.text-muted { color: var(--text-muted); }
+.rich-figure { margin: 0; }
+.rich-figure img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.rich-figure figcaption { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 8px; }
+.rich-figure-sm { max-width: 320px; }
+.rich-figure-md { max-width: 560px; }
+.rich-figure-lg { max-width: 820px; }
+.rich-figure-full { max-width: 100%; width: 100%; }
+.rich-figure-center { margin-inline: auto; }
+.rich-figure-left { float: left; margin: 4px 18px 12px 0; }
+.rich-figure-right { float: right; margin: 4px 0 12px 18px; }
+.rich-table-wrap { overflow-x: auto; width: 100%; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+.prose th { background: var(--bg-subtle); color: var(--text-primary); }
+@media (max-width: 639px) {
+  .rich-figure-left, .rich-figure-right { float: none; margin: 0 auto; max-width: 100%; width: 100%; }
+}
